@@ -1,11 +1,17 @@
-import Link from "next/link";
+'use client';
+
+import Link from 'next/link';
+import { useActionState } from 'react';
+import { login } from './actions';
 
 export default function LoginPage() {
+    const [state, formAction, pending] = useActionState(login, null);
+
     return (
         <>
             <h1 className="page-heading mb-6">Log in</h1>
 
-            <form className="space-y-4">
+            <form action={formAction} className="space-y-4">
                 <div>
                     <label htmlFor="email" className="input-label">
                         Email
@@ -34,13 +40,19 @@ export default function LoginPage() {
                     />
                 </div>
 
-                <button type="submit" className="btn-primary">
-                    Log in
+                {state?.error && (
+                    <p role="alert" className="alert-error">
+                        {state.error}
+                    </p>
+                )}
+
+                <button type="submit" disabled={pending} className="btn-primary">
+                    {pending ? 'Logging in…' : 'Log in'}
                 </button>
             </form>
 
             <p className="mt-6 text-center text-sm text-subtle-text">
-                Don&apos;t have an account?{" "}
+                Don&apos;t have an account?{' '}
                 <Link href="/register" className="font-medium text-page-text underline">
                     Register
                 </Link>
