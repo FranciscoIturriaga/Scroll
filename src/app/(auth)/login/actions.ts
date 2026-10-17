@@ -22,7 +22,7 @@ const INVALID_CREDENTIALS = 'Invalid email or password';
 const DUMMY_HASH = `${'0'.repeat(32)}:${'0'.repeat(128)}`;
 
 /** Where users land after logging in. */
-const LOGIN_REDIRECT = '/classes';
+const LOGIN_REDIRECT = '/home';
 
 export async function login(
     _prevState: ActionState,

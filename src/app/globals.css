@@ -1,32 +1,95 @@
 @import "tailwindcss";
 
-@theme {
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light theme — default */
+:root {
   /* Page theme */
-  --color-page: #121a2e;
-  --color-page-text: #e8dbb0;
+  --page: #ebe7dd;
+  --page-text: #121a2e;
 
   /* Input fields */
-  --color-panel: #0a0f1e;
-  --color-panel-text: #e8dbb0;
+  --panel: #e5dbc4;
+  --panel-text: #121a2e;
 
   /* Buttons */
-  --color-action: #e8dbb0;
-  --color-action-text: #121a2e;
-  --color-action-hover: #d6c88f;
+  --action: #121a2e;
+  --action-text: #e8dbb0;
+  --action-hover: #1c2740;
 
   /* Button outlines */
-  --color-outline-text: #e8dbb0;
-  --color-outline-hover: #1c2740;
+  --outline-text: #1c2740;
+  --outline-hover: #e0dacb;
 
   /* Secondary text */
-  --color-subtle-text: #a9a37f;
+  --subtle-text: #6b6350;
 
   /* Border themes */
-  --color-divider: #2c3850;
+  --divider: #c9c2b0;
 
   /* Error themes */
-  --color-error: #450a0a;
-  --color-error-text: #fecaca;
+  --error: #fef2f2;
+  --error-text: #b91c1c;
+}
+
+/* Dark theme — applied when .dark is on <html>
+   This is can be done by clicking the light/dark mode toggle button */
+.dark {
+  /* Page theme */
+  --page: #121a2e;
+  --page-text: #e8dbb0;
+
+  /* Input fields */
+  --panel: #0a0f1e;
+  --panel-text: #e8dbb0;
+
+  /* Buttons */
+  --action: #e8dbb0;
+  --action-text: #121a2e;
+  --action-hover: #d6c88f;
+
+  /* Button outlines */
+  --outline-text: #e8dbb0;
+  --outline-hover: #1c2740;
+
+  /* Secondary text */
+  --subtle-text: #a9a37f;
+
+  /* Border themes */
+  --divider: #2c3850;
+
+  /* Error themes */
+  --error: #450a0a;
+  --error-text: #fecaca;
+}
+
+@theme inline {
+  /* Page theme */
+  --color-page: var(--page);
+  --color-page-text: var(--page-text);
+
+  /* Input fields */
+  --color-panel: var(--panel);
+  --color-panel-text: var(--panel-text);
+
+  /* Buttons */
+  --color-action: var(--action);
+  --color-action-text: var(--action-text);
+  --color-action-hover: var(--action-hover);
+
+  /* Button outlines */
+  --color-outline-text: var(--outline-text);
+  --color-outline-hover: var(--outline-hover);
+
+  /* Secondary text */
+  --color-subtle-text: var(--subtle-text);
+
+  /* Border themes */
+  --color-divider: var(--divider);
+
+  /* Error themes */
+  --color-error: var(--error);
+  --color-error-text: var(--error-text);
 
   /* Fonts */
   --font-sans: var(--font-geist-sans);

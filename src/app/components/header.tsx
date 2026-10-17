@@ -1,0 +1,116 @@
+import Link from "next/link";
+import { getCurrentUser } from "@/app/lib/auth";
+import UserMenu from "./userMenu";
+import ThemeToggle from "./themeToggle";
+
+type Props = {
+    /** Hides the title logo when the sidebar is displayed */
+    showLogo?: boolean;
+};
+
+export default async function SiteHeader({ showLogo = true }: Props) {
+    const user = await getCurrentUser();
+    const roleLabel = user?.role === "ADMIN" ? "Administrator" : "Student";
+
+    return (
+        <header className="relative flex w-full items-center justify-between border-b border-divider px-6 py-3">
+            {/* Shows the logo on the left when sidebar is unavailable */}
+            <div className="flex items-center">
+                {showLogo && (
+                    <Link
+                        href="/"
+                        className="text-2xl font-bold tracking-tight text-page-text transition-colors hover:text-subtle-text"
+                    >
+                        Scroll
+                    </Link>
+                )}
+            </div>
+
+            {/* Search bar - always centered */}
+            {user && (
+                <div className="absolute left-1/2 top-1/2 w-full max-w-md -translate-x-1/2 -translate-y-1/2 px-4">
+                    <SearchBar />
+                </div>
+            )}
+
+            {/* Theme toggle, notification button, user menu - right side */}
+            <div className="flex shrink-0 items-center gap-3">
+                {user ? (
+                    <>
+                        <ThemeToggle />
+                        <button
+                            type="button"
+                            aria-label="Notifications"
+                            className="rounded-lg border border-divider p-2 text-subtle-text transition-colors hover:bg-outline-hover"
+                        >
+                            <BellIcon />
+                        </button>
+                        <UserMenu username={user.username} roleLabel={roleLabel} />
+                    </>
+                ) : (
+                    <nav className="flex gap-3">
+                        <Link href="/login" className="btn-outline">
+                            Log in
+                        </Link>
+                        <Link href="/register" className="btn-outline">
+                            Register
+                        </Link>
+                    </nav>
+                )}
+            </div>
+        </header>
+    );
+}
+
+function SearchBar() {
+    return (
+        <div className="relative">
+      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle-text">
+        <SearchIcon />
+      </span>
+            <input
+                type="search"
+                placeholder="Search"
+                className="w-full rounded-lg border border-divider bg-panel py-2 pl-10 pr-4 text-sm text-panel-text focus:outline-none"
+            />
+        </div>
+    );
+}
+
+function SearchIcon() {
+    return (
+        <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+        </svg>
+    );
+}
+
+function BellIcon() {
+    return (
+        <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+    );
+}
