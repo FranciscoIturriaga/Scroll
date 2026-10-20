@@ -2,6 +2,7 @@
 
 import { prisma } from '@/app/lib/prisma';
 import { getAuthenticatedUserId } from '@/app/lib/auth';
+import { revalidatePath } from "next/cache";
 
 /**
  * Creates a note belonging to the authenticated user.
@@ -12,6 +13,8 @@ type CreateNoteInput = {
     title: string;
     body: string;
     moduleId?: string;
+    classId?: string;
+    visibility?: 'PRIVATE' | 'PUBLIC'
 };
 
 export async function createNote(
@@ -112,6 +115,26 @@ export async function deleteNote(noteId: string) {
             userId,
         },
     });
+}
+
+/**
+ * Note visibility toggle
+ */
+
+export async function setVisibility(noteId: string, visibility: 'PRIVATE' | 'PUBLIC') {
+    const userId = await getAuthenticatedUserId();
+
+    if (!userId) {
+        throw new Error('Unauthorized');
+    }
+
+    await prisma.note.updateMany({
+        where: { id: noteId, userId },
+        data: { visibility },
+    });
+
+    revalidatePath('/notes');
+    revalidatePath('/home');
 }
 
 
