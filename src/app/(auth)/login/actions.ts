@@ -1,11 +1,11 @@
 'use server';
 
-/** Server actions for logging in and out. */
+/** Server actions for logging in. Logging out lives in lib/logout.ts. */
 
 import { redirect } from 'next/navigation';
 import { prisma } from '@/app/lib/prisma';
 import { verifyPassword } from '@/app/lib/password';
-import { createSession, deleteSession } from '@/app/lib/session';
+import { createSession } from '@/app/lib/session';
 
 /** Result shape returned to the client: either an error message or null. */
 type ActionState = { error: string } | null;
@@ -57,10 +57,4 @@ export async function login(
     await createSession(user.id);
 
     redirect(LOGIN_REDIRECT);
-}
-
-/** Ends the current session and sends the user back to the login page. */
-export async function logout(): Promise<void> {
-    await deleteSession();
-    redirect('/login');
 }
