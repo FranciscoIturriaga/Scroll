@@ -5,7 +5,6 @@ import { getAuthenticatedUserId } from '@/app/lib/auth';
 
 /**
  * Creates a note belonging to the authenticated user.
- * Authentication integration is pending.
  */
 
 type CreateNoteInput = {
