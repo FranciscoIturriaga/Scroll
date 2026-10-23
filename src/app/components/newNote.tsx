@@ -137,15 +137,16 @@ function VisibilityOption({
     defaultChecked?: boolean;
 }) {
     return (
-        <label className="cursor-pointer">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-divider bg-panel p-4 transition-colors has-[:checked]:border-action has-[:checked]:bg-outline-hover">
             <input
                 type="radio"
                 name="visibility"
                 value={value}
                 defaultChecked={defaultChecked}
-                className="peer sr-only"
+                required
+                className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-action"
             />
-            <div className="rounded-xl border border-divider bg-panel p-4 transition-colors">
+            <div className="flex-1">
                 <div className="mb-2 flex items-center gap-2 text-panel-text">
                     {icon}
                     <span className="font-medium">{title}</span>
