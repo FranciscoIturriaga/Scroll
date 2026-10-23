@@ -1,0 +1,98 @@
+import Link from "next/link";
+import { getCurrentUser } from "@/app/lib/auth";
+import { getNotes } from "@/app/(app)/notes/actions";
+import { formatRelativeTime } from "@/app/lib/timeSince";
+import VisibilityDropdown from "@/app/components/visibilityDropdown";
+import ShareButton from "@/app/components/shareButton";
+
+export default async function NotesPage() {
+    const user = await getCurrentUser();
+    if (!user) return null;
+
+    const notes = await getNotes();
+
+    return (
+        <div className="mx-auto max-w-5xl">
+            <div className="mb-6 flex items-center justify-between">
+                <h1 className="text-2xl font-semibold text-page-text">My Notes</h1>
+                <Link
+                    href="/notes/new"
+                    className="flex items-center gap-2 rounded-full bg-action px-5 py-2.5 text-sm font-medium text-action-text transition-colors hover:bg-action-hover"
+                >
+                    <PlusIcon />
+                    Create new note
+                </Link>
+            </div>
+
+            {notes.length === 0 ? (
+                <div className="rounded-xl border border-divider bg-panel px-6 py-12 text-center">
+                    <p className="mb-2 text-lg font-medium text-panel-text">
+                        You don&apos;t have any notes yet
+                    </p>
+                    <p className="text-sm text-subtle-text">
+                        Try creating a note.
+                    </p>
+                </div>
+            ) : (
+                <div className="overflow-hidden rounded-xl border border-divider">
+                    <table className="w-full text-left text-sm">
+                        <tbody>
+                        {notes.map((note) => (
+                            <tr
+                                key={note.id}
+                                className="border-divider last:border-b-0 hover:bg-panel"
+                            >
+                                <td className="px-4 py-3">
+                                    <Link
+                                        href={`/notes/${note.id}/edit`}
+                                        className="font-medium text-page-text hover:underline"
+                                    >
+                                        {note.title}
+                                    </Link>
+                                    <p className="mt-0.5 text-xs text-subtle-text">
+                                        by {user.username} · edited{" "}
+                                        {formatRelativeTime(note.updatedAt)}
+                                    </p>
+                                </td>
+                                <td className="px-4 py-3">
+                                    <div className="flex items-center justify-end gap-2">
+                                        <VisibilityDropdown
+                                            noteId={note.id}
+                                            visibility={note.visibility}
+                                        />
+                                        <Link
+                                            href={`/notes/${note.id}/edit`}
+                                            aria-label="Edit note"
+                                            className="rounded-lg border border-divider p-1.5 text-subtle-text transition-colors hover:bg-outline-hover"
+                                        >
+                                            <PencilIcon />
+                                        </Link>
+                                        <ShareButton noteId={note.id} />
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function PlusIcon() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+        </svg>
+    );
+}
+
+function PencilIcon() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+            <path d="m15 5 4 4" />
+        </svg>
+    );
+}
