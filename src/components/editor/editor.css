@@ -1,0 +1,316 @@
+
+/* Styles for the rich text editor */
+
+/* Note colors for light mode */
+:root {
+  --note-red: #b91c1c;
+  --note-orange: #c2410c;
+  --note-yellow: #a16207;
+  --note-green: #15803d;
+  --note-blue: #1d4ed8;
+  --note-purple: #7e22ce;
+
+  --note-hl-yellow: rgba(234, 179, 8, 0.35);
+  --note-hl-green: rgba(34, 197, 94, 0.3);
+  --note-hl-blue: rgba(59, 130, 246, 0.25);
+  --note-hl-pink: rgba(236, 72, 153, 0.25);
+
+  --note-link: #1d4ed8;
+}
+
+/* Note colors for dark mode */
+.dark {
+  --note-red: #f87171;
+  --note-orange: #fb923c;
+  --note-yellow: #facc15;
+  --note-green: #4ade80;
+  --note-blue: #60a5fa;
+  --note-purple: #c084fc;
+
+  --note-hl-yellow: rgba(250, 204, 21, 0.35);
+  --note-hl-green: rgba(74, 222, 128, 0.3);
+  --note-hl-blue: rgba(96, 165, 250, 0.35);
+  --note-hl-pink: rgba(244, 114, 182, 0.35);
+
+  --note-link: #93c5fd;
+}
+
+.editor {
+  border: 1px solid var(--color-divider);
+  border-radius: 0.75rem;
+  background: var(--color-panel);
+  color: var(--color-panel-text);
+}
+
+/* Toolbar */
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--color-divider);
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: var(--color-page);
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding-right: 0.375rem;
+  margin-right: 0.125rem;
+  border-right: 1px solid var(--color-divider);
+}
+.toolbar-group:last-child {
+  border-right: none;
+}
+
+.toolbar-btn {
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--color-page-text);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.toolbar-btn:hover:not(:disabled) {
+  background: var(--color-outline-hover);
+}
+.toolbar-btn.is-active {
+  background: var(--color-action);
+  color: var(--color-action-text);
+}
+.toolbar-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.toolbar-btn:focus-visible,
+.toolbar-select:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 1px;
+}
+
+.toolbar-select {
+  height: 2rem;
+  padding: 0 0.375rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--color-page-text);
+  background: var(--color-panel);
+  border: 1px solid var(--color-divider);
+  cursor: pointer;
+}
+
+.toolbar-color {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.toolbar-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--color-divider);
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+/* Editing area */
+
+.editor-content {
+  min-height: 24rem;
+  padding: 1.25rem 1.5rem;
+  line-height: 1.7;
+  outline: none;
+}
+
+.editor-content > * + * {
+  margin-top: 0.75em;
+}
+
+.editor-content h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; }
+.editor-content h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.3; }
+.editor-content h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.4; }
+
+.editor-content ul { list-style: disc; padding-left: 1.5rem; }
+.editor-content ol { list-style: decimal; padding-left: 1.5rem; }
+.editor-content li p { margin: 0; }
+.editor-content li + li { margin-top: 0.25em; }
+
+.editor-content blockquote {
+  border-left: 3px solid var(--color-divider);
+  padding-left: 1rem;
+  color: var(--color-subtle-text);
+}
+
+.editor-content code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.25rem;
+  background: var(--color-outline-hover);
+}
+.editor-content pre {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-page);
+  border: 1px solid var(--color-divider);
+  overflow-x: auto;
+}
+.editor-content pre code {
+  padding: 0;
+  background: none;
+}
+
+.editor-content a {
+  text-decoration: underline;
+  color: var(--note-link);
+}
+
+.editor-content mark {
+  color: inherit;
+  border-radius: 0.15em;
+  padding: 0 0.1em;
+}
+
+.editor-content hr {
+  border: none;
+  border-top: 1px solid var(--color-divider);
+  margin: 1.5rem 0;
+}
+
+/* Placeholder for an empty first line */
+.editor-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--color-subtle-text);
+}
+
+/* Math */
+
+.editor-content [data-type='inline-math'] {
+  padding: 0 0.15em;
+  border-radius: 0.25rem;
+}
+.editor-content [data-type='block-math'] {
+  padding: 0.5rem 0;
+  text-align: center;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+}
+.editor-content .tiptap-mathematics-render--editable {
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.editor-content .tiptap-mathematics-render--editable:hover {
+  background: var(--color-outline-hover);
+}
+.editor-content .ProseMirror-selectednode,
+.editor-content .ProseMirror-selectednode.tiptap-mathematics-render {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+.editor-content .inline-math-error,
+.editor-content .block-math-error {
+  color: var(--color-error-text);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+/* Math dialog */
+.math-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.math-dialog {
+  width: 100%;
+  max-width: 34rem;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-divider);
+  background: var(--color-page);
+  color: var(--color-page-text);
+}
+
+.math-title {
+  margin-bottom: 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.math-quick-inserts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+.math-quick-inserts .toolbar-btn {
+  border: 1px solid var(--color-divider);
+}
+
+.math-input {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  resize: vertical;
+}
+
+.math-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.5rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px dashed var(--color-divider);
+  overflow-x: auto;
+}
+
+.math-error {
+  color: var(--color-error-text);
+  font-size: 0.875rem;
+}
+
+.math-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+.math-save {
+  background: var(--color-action);
+  color: var(--color-action-text);
+}
+.math-save:hover:not(:disabled) {
+  background: var(--color-action-hover);
+}
+.math-save:disabled {
+  opacity: 0.5;
+}
+
+.math-hint {
+  margin-top: 0.75rem;
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--color-subtle-text);
+}
