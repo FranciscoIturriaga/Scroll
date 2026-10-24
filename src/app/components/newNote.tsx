@@ -23,11 +23,21 @@ export default function NewNote({ classes }: Props) {
         createNoteAction,
         null
     );
-    const [selectedClassId, setSelectedClassId] = useState(
-        classes[0]?.id ?? ""
-    );
 
-    const selectedClass = classes.find((c) => c.id === selectedClassId);
+    /**
+     * The following chooses the first option in the Class dropdown initially (when none are selected
+     * or when a new selection is made)
+     * This is to prevent undefined or NULL fields for classId and moduleId
+     */
+    const [classId, setClassId] = useState<string | null>(null);
+    const [moduleId, setModuleId] = useState<string | null>(null);
+
+    const cls = classes.find((c) => c.id === classId) ?? classes[0];
+
+    const effectiveModuleId =
+        moduleId && cls?.modules.some((m) => m.id === moduleId)
+            ? moduleId
+            : cls?.modules[0]?.id ?? "";
 
     return (
         <form action={noteAction} className="space-y-6">
@@ -52,8 +62,11 @@ export default function NewNote({ classes }: Props) {
                 <select
                     id="classId"
                     name="classId"
-                    value={selectedClassId}
-                    onChange={(e) => setSelectedClassId(e.target.value)}
+                    value={cls?.id ?? ""}
+                    onChange={(e) => {
+                        setClassId(e.target.value);
+                        setModuleId(null);
+                    }}
                     className="input-field truncate"
                 >
                     {classes.length === 0 && (
@@ -71,8 +84,14 @@ export default function NewNote({ classes }: Props) {
                 <label htmlFor="moduleId" className="input-label">
                     Module
                 </label>
-                <select id="moduleId" name="moduleId" className="input-field">
-                    {selectedClass?.modules.map((m) => (
+                <select
+                    id="moduleId"
+                    name="moduleId"
+                    value={effectiveModuleId}
+                    onChange={(e) => setModuleId(e.target.value)}
+                    className="input-field truncate"
+                >
+                    {cls?.modules.map((m) => (
                         <option key={m.id} value={m.id}>
                             {truncate(m.name, MAX_DROPDOWN_LENGTH)}
                         </option>
