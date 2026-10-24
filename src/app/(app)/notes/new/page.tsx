@@ -15,14 +15,23 @@ export default async function NewNotePage() {
                 },
             },
         },
-        orderBy: { class: { name: "asc" } },
+        orderBy: { class: { classId: "asc" } },
     });
 
     const classes = enrollments.map((e) => ({
         id: e.class.id,
         classId: e.class.classId,
         name: e.class.name,
-        modules: e.class.modules.map((m) => ({ id: m.id, name: m.name })),
+        /**
+         * This sorts by module number in ascending order
+         */
+        modules: [...e.class.modules]
+            .sort((a, b) => {
+                const numA = parseInt(a.name.match(/Module (\d+)/)?.[1] ?? "0", 10);
+                const numB = parseInt(b.name.match(/Module (\d+)/)?.[1] ?? "0", 10);
+                return numA - numB;
+            })
+            .map((m) => ({ id: m.id, name: m.name })),
     }));
 
     return (
