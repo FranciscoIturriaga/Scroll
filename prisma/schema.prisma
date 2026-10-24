@@ -46,7 +46,6 @@ model Class {
 model Module {
   id          String   @id @default(cuid())
   name        String
-  moduleId    String
   classId     String
   parentClass Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
   createdAt   DateTime @default(now())
@@ -66,7 +65,7 @@ model Note {
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   classId    String?
   class      Class?     @relation(fields: [classId], references: [id], onDelete: SetNull)
-  moduleId   String?    @unique
+  moduleId   String?
   module     Module?    @relation(fields: [moduleId], references: [id], onDelete: SetNull)
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
