@@ -110,10 +110,31 @@ To browse or edit the data in your browser, run:
 ```bash
 npx prisma studio
 ```
-
 ### Creating an admin
 
 There is no way to become an admin from inside the app. Register a normal account, open Prisma Studio, find your row in the `User` table, change `role` from `USER` to `ADMIN`, and save.
+
+
+## Test Data
+
+This is a dummy dataset used for testing purposes only. Do not edit them or remove them.
+
+### Accounts
+
+| Email | Password | Role |
+|---|---|---|
+| `admin@scroll.test` | `admin123` | ADMIN |
+| `alice@scroll.test` | `alice123` | USER |
+| `david@scroll.test` | `david123` | USER |
+| `emily@scroll.test` | `emily123` | USER |
+
+### Classes and enrollments
+
+| Code | Name | Modules | Enrolled |
+|---|---|---|---|
+| `CEN3031` | Introduction to Software Engineering | 10 | alice, david |
+| `COP3503` | Programming Fundamentals II | 14 | alice, emily |
+| `COT3100` | Discrete Structures | 11 | alice, david |
 
 ## Available Scripts
 
