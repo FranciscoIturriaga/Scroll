@@ -112,19 +112,28 @@ export async function updateNote(
 /**
  * Deletes a note belonging to the authenticated user.
  */
-export async function deleteNote(noteId: string) {
+export async function deleteNote(noteId: string): Promise<void> {
     const userId = await getAuthenticatedUserId();
 
     if (!userId) {
         throw new Error('Unauthorized');
     }
 
-    return prisma.note.delete({
-        where: {
-            id: noteId,
-            userId,
-        },
-    });
+    try {
+        await prisma.note.delete({
+            where: {
+                id: noteId,
+                userId,
+            },
+        });
+    } catch (error) {
+        const code = (error as { code?: string }).code;
+        //P2025 is a Prisma error code signifying that the row to be deleted does not exist
+        if (code != 'P2025') throw error;
+    }
+
+    revalidatePath('/notes');
+    revalidatePath('/home');
 }
 
 /**
