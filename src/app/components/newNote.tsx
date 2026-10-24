@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { createNoteAction } from "@/app/(app)/notes/new/actions";
+import { truncate } from "@/app/lib/truncate";
 
 type ClassOption = {
     id: string;
@@ -14,6 +15,8 @@ type ClassOption = {
 type Props = {
     classes: ClassOption[];
 };
+
+const MAX_DROPDOWN_LENGTH = 85;
 
 export default function NewNote({ classes }: Props) {
     const [state, noteAction, pending] = useActionState(
@@ -51,14 +54,14 @@ export default function NewNote({ classes }: Props) {
                     name="classId"
                     value={selectedClassId}
                     onChange={(e) => setSelectedClassId(e.target.value)}
-                    className="input-field"
+                    className="input-field truncate"
                 >
                     {classes.length === 0 && (
                         <option value="">You&apos;re not enrolled in any classes yet</option>
                     )}
                     {classes.map((c) => (
                         <option key={c.id} value={c.id}>
-                            {c.classId} — {c.name}
+                            {truncate(`${c.classId} — ${c.name}`, MAX_DROPDOWN_LENGTH)}
                         </option>
                     ))}
                 </select>
@@ -71,7 +74,7 @@ export default function NewNote({ classes }: Props) {
                 <select id="moduleId" name="moduleId" className="input-field">
                     {selectedClass?.modules.map((m) => (
                         <option key={m.id} value={m.id}>
-                            {m.name}
+                            {truncate(m.name, MAX_DROPDOWN_LENGTH)}
                         </option>
                     ))}
                     <option value="">Other</option>
