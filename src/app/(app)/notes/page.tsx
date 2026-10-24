@@ -4,6 +4,7 @@ import { getNotes } from "@/app/(app)/notes/actions";
 import { formatRelativeTime } from "@/app/lib/timeSince";
 import VisibilityDropdown from "@/app/components/visibilityDropdown";
 import ShareButton from "@/app/components/shareButton";
+import DeleteNoteButton from "@/app/components/deleteNoteButton";
 
 export default async function NotesPage() {
     const user = await getCurrentUser();
@@ -68,6 +69,7 @@ export default async function NotesPage() {
                                             <PencilIcon />
                                         </Link>
                                         <ShareButton noteId={note.id} />
+                                        <DeleteNoteButton noteId={note.id} />
                                     </div>
                                 </td>
                             </tr>
