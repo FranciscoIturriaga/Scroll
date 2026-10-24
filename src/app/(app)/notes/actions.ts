@@ -32,11 +32,22 @@ export async function createNote(
         throw new Error('Note title is required');
     }
 
+    if (input.classId) {
+        const enrolled = await prisma.enrollment.findUnique({
+            where: { userId_classId: { userId, classId: input.classId } },
+        });
+        if (!enrolled) throw new Error('You are not enrolled in that class');
+    }
+
     return prisma.note.create({
         data: {
             title,
             body: input.body,
             userId,
+            visibility: input.visibility ?? 'PRIVATE',
+            ...(input.classId
+                ? { classId: input.classId }
+                : {}),
             ...(input.moduleId
                 ? { moduleId: input.moduleId }
                 : {}),
