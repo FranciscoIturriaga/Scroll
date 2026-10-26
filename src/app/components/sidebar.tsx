@@ -10,9 +10,16 @@ const navBar = [
     { href: "/settings", label: "Settings" },       //TODO: user settings
 ];
 
-export default function Sidebar() {
+type Props = {
+// Shows the Admin link. Only pass true for admins 
+    isAdmin?: boolean;
+};
+
+export default function Sidebar({ isAdmin = false }: Props) {
+    const links = isAdmin ? [...navBar, { href: "/admin", label: "Admin" }] : navBar;
+
     return (
-        <aside className="flex w-64 shrink-0 flex-col border-r border-divider bg-panel">
+        <aside className="hidden w-64 shrink-0 flex-col border-r border-divider bg-panel lg:flex">
             <div className="px-6 py-5">
                 <Link
                     href="/home"
@@ -32,7 +39,7 @@ export default function Sidebar() {
             </div>
 
             <nav className="flex flex-1 flex-col gap-1 px-2 py-2">
-                {navBar.map((item) => (
+                {links.map((item) => (
                     <Link
                         key={item.href}
                         href={item.href}

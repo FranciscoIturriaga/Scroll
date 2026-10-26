@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/app/lib/auth";
 import UserMenu from "./userMenu";
 import ThemeToggle from "./themeToggle";
+import MobileSearch from "./mobileSearch";
 
 type Props = {
     /** Hides the title logo when the sidebar is displayed */
@@ -13,7 +14,7 @@ export default async function SiteHeader({ showLogo = true }: Props) {
     const roleLabel = user?.role === "ADMIN" ? "Administrator" : "Student";
 
     return (
-        <header className="relative flex w-full items-center justify-between border-b border-divider px-6 py-3">
+        <header className="relative flex w-full min-w-0 items-center justify-end border-b border-divider px-4 py-3 pl-20 lg:justify-between lg:px-6">
             {/* Shows the logo on the left when sidebar is unavailable */}
             <div className="flex items-center">
                 {showLogo && (
@@ -28,7 +29,7 @@ export default async function SiteHeader({ showLogo = true }: Props) {
 
             {/* Search bar - always centered */}
             {user && (
-                <div className="absolute left-1/2 top-1/2 w-full max-w-md -translate-x-1/2 -translate-y-1/2 px-4">
+                <div className="hidden min-w-0 flex-1 px-4 md:block md:max-w-md lg:mx-auto">
                     <SearchBar />
                 </div>
             )}
@@ -37,6 +38,7 @@ export default async function SiteHeader({ showLogo = true }: Props) {
             <div className="flex shrink-0 items-center gap-3">
                 {user ? (
                     <>
+                        <MobileSearch />
                         <ThemeToggle />
                         <button
                             type="button"

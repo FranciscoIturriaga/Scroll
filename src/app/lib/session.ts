@@ -46,7 +46,7 @@ export async function createSession(userId: string): Promise<void> {
 }
 
 /**
- * Reads the session cookie and checks its signature and expiry.
+ * Reads the session cookie and checks its signature and expiration.
  *
  * @returns the user id in the session, or null if there is no valid session.
  */
