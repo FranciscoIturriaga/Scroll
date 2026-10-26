@@ -14,11 +14,11 @@ export default async function NotesPage() {
 
     return (
         <div className="mx-auto max-w-5xl">
-            <div className="mb-6 flex items-center justify-between">
+            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <h1 className="text-2xl font-semibold text-page-text">My Notes</h1>
                 <Link
                     href="/notes/new"
-                    className="flex items-center gap-2 rounded-full bg-action px-5 py-2.5 text-sm font-medium text-action-text transition-colors hover:bg-action-hover"
+                    className="flex w-fit gap-2 rounded-full bg-action px-5 py-2.5 text-sm font-medium text-action-text transition-colors hover:bg-action-hover"
                 >
                     <PlusIcon />
                     Create new note
@@ -36,14 +36,14 @@ export default async function NotesPage() {
                 </div>
             ) : (
                 <div className="overflow-hidden rounded-xl border border-divider">
-                    <table className="w-full text-left text-sm">
-                        <tbody>
+                    <table className="block w-full text-left text-sm sm:table">
+                        <tbody className="block sm:table-row-group">
                         {notes.map((note) => (
                             <tr
                                 key={note.id}
-                                className="border-divider last:border-b-0 hover:bg-panel"
+                                className="block border-b border-divider last:border-b-0 hover:bg-panel sm:table-row"
                             >
-                                <td className="px-4 py-3">
+                                <td className="block min-w-0 px-4 pt-4 pb-2 sm:table-cell sm:py-3">
                                     <Link
                                         href={`/notes/${note.id}/edit`}
                                         className="font-medium text-page-text hover:underline"
@@ -55,8 +55,8 @@ export default async function NotesPage() {
                                         {formatRelativeTime(note.updatedAt)}
                                     </p>
                                 </td>
-                                <td className="px-4 py-3">
-                                    <div className="flex items-center justify-end gap-2">
+                                <td className="block px-4 pb-4 sm:table-cell sm:py-3">
+                                    <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
                                         <VisibilityDropdown
                                             noteId={note.id}
                                             visibility={note.visibility}
