@@ -1,10 +1,17 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+// Mock Next.js cache revalidation
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+}));
+
+// Mock authentication
 vi.mock("@/app/lib/auth", () => ({
   getAuthenticatedUserId: vi.fn(),
 }));
 
+// Mock Prisma database operations
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     note: {
@@ -42,6 +49,7 @@ describe("Note CRUD operations", () => {
         title: "Test Note",
         body: "Hello",
         userId: "user-1",
+        visibility: "PRIVATE",
       },
     });
   });
@@ -63,7 +71,10 @@ describe("Note CRUD operations", () => {
 
     expect(mockNote.update).toHaveBeenCalledWith({
       where: { id: "note-1", userId: "user-1" },
-      data: { title: "Updated", body: "Updated content" },
+      data: {
+        title: "Updated",
+        body: "Updated content",
+      },
     });
   });
 
@@ -91,47 +102,47 @@ describe("Note CRUD operations", () => {
     expect(mockNote.create).not.toHaveBeenCalled();
   });
 
+  it("rejects unauthenticated note creation", async () => {
+    mockAuth.mockResolvedValue(null);
 
-it("rejects unauthenticated note creation", async () => {
-  mockAuth.mockResolvedValue(null);
+    await expect(
+      createNote({ title: "Test", body: "Hello" })
+    ).rejects.toThrow("Unauthorized");
 
-  await expect(
-    createNote({ title: "Test", body: "Hello" })
-  ).rejects.toThrow("Unauthorized");
+    expect(mockNote.create).not.toHaveBeenCalled();
+  });
 
-  expect(mockNote.create).not.toHaveBeenCalled();
-});
+  it("rejects unauthenticated note updates", async () => {
+    mockAuth.mockResolvedValue(null);
 
-it("rejects unauthenticated note updates", async () => {
-  mockAuth.mockResolvedValue(null);
+    await expect(
+      updateNote("note-1", {
+        title: "Updated",
+        body: "Updated content",
+      })
+    ).rejects.toThrow("Unauthorized");
 
-  await expect(
-    updateNote("note-1", {
-      title: "Updated",
-      body: "Updated content",
-    })
-  ).rejects.toThrow("Unauthorized");
+    expect(mockNote.update).not.toHaveBeenCalled();
+  });
 
-  expect(mockNote.update).not.toHaveBeenCalled();
-});
+  it("rejects unauthenticated note deletion", async () => {
+    mockAuth.mockResolvedValue(null);
 
-it("rejects unauthenticated note deletion", async () => {
-  mockAuth.mockResolvedValue(null);
+    await expect(
+      deleteNote("note-1")
+    ).rejects.toThrow("Unauthorized");
 
-  await expect(deleteNote("note-1")).rejects.toThrow("Unauthorized");
+    expect(mockNote.delete).not.toHaveBeenCalled();
+  });
 
-  expect(mockNote.delete).not.toHaveBeenCalled();
-});
+  it("rejects empty titles when updating notes", async () => {
+    await expect(
+      updateNote("note-1", {
+        title: "   ",
+        body: "Updated content",
+      })
+    ).rejects.toThrow("Note title is required");
 
-it("rejects empty titles when updating notes", async () => {
-  await expect(
-    updateNote("note-1", {
-      title: "   ",
-      body: "Updated content",
-    })
-  ).rejects.toThrow("Note title is required");
-
-  expect(mockNote.update).not.toHaveBeenCalled();
-});
-
+    expect(mockNote.update).not.toHaveBeenCalled();
+  });
 });
