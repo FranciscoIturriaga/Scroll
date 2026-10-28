@@ -51,7 +51,7 @@ export async function register(
     }
 
     if (password.length < MIN_PASSWORD_LENGTH) {
-        return { error: 'Password must be at least 8 characters' };
+        return { error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` };
     }
 
     /**
