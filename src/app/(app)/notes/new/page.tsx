@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import NewNoteForm from "@/app/components/newNote";
+import {moduleSort} from "@/app/lib/sort";
 
 export default async function NewNotePage() {
     const user = await getCurrentUser();
@@ -25,13 +26,7 @@ export default async function NewNotePage() {
         /**
          * This sorts by module number in ascending order
          */
-        modules: [...e.class.modules]
-            .sort((a, b) => {
-                const numA = parseInt(a.name.match(/Module (\d+)/)?.[1] ?? "0", 10);
-                const numB = parseInt(b.name.match(/Module (\d+)/)?.[1] ?? "0", 10);
-                return numA - numB;
-            })
-            .map((m) => ({ id: m.id, name: m.name })),
+        modules: moduleSort(e.class.modules).map((m) => ({ id: m.id, name: m.name })),
     }));
 
     return (
