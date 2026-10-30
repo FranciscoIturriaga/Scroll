@@ -32,8 +32,11 @@ export default async function ClassDetailPage({ params }: Props) {
             },
             _count: {
                 select: {
-                    // Notes visible to this user: public + their own.
-                    notes: { where: { OR: [{ visibility: "PUBLIC" }, { userId: user.id }] } },
+                    notes: {
+                        where: {
+                            OR: [{ visibility: "PUBLIC" }, { userId: user.id }],
+                        },
+                    },
                 },
             },
         },
@@ -47,24 +50,15 @@ export default async function ClassDetailPage({ params }: Props) {
 
     return (
         <div className="mx-auto max-w-3xl">
-            <Link
-                href="/classes"
-                className="mb-4 inline-flex items-center gap-1.5 text-sm text-subtle-text transition-colors hover:text-page-text"
-            >
-                <ArrowLeftIcon />
-                Back to classes
-            </Link>
-
-            {/* ---- Header with enroll/leave ---- */}
-            <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <p className="mb-1 text-xs font-medium uppercase tracking-wide text-subtle-text">
-                        {cls.classId}
-                    </p>
-                    <h1 className="text-2xl font-semibold text-page-text">
-                        {cls.name}
-                    </h1>
-                </div>
+            {/* Top bar: back on left, enroll/leave on right */}
+            <div className="mb-8 flex items-center justify-between gap-4">
+                <Link
+                    href="/classes"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-divider px-4 py-1.5 text-sm font-medium text-outline-text transition-colors hover:bg-outline-hover"
+                >
+                    <ArrowLeftIcon />
+                    Back to Classes
+                </Link>
                 <div className="shrink-0">
                     {isEnrolled ? (
                         <LeaveClassButton classId={cls.id} />
@@ -74,22 +68,28 @@ export default async function ClassDetailPage({ params }: Props) {
                 </div>
             </div>
 
-            {/* Note */}
-            <div className="mb-8 flex items-center justify-between gap-3 rounded-xl border border-divider bg-panel px-5 py-4">
-                <div>
-                    <p className="text-sm text-subtle-text">Notes in this class</p>
-                    <p className="text-2xl font-semibold text-panel-text">
-                        {visibleNoteCount}
-                    </p>
+            {/* Title row: big name on left, count + browse notes on right */}
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+                <h1 className="text-3xl font-semibold text-page-text">
+                    {cls.name}
+                </h1>
+                <div className="flex items-baseline gap-3">
+                    <span className="text-sm text-subtle-text">
+                        {visibleNoteCount} note{visibleNoteCount === 1 ? "" : "s"}
+                    </span>
+                    <Link
+                        href={`/classes/${cls.classId}/notes`}
+                        className="rounded-full border border-divider px-4 py-1.5 text-sm font-medium text-outline-text transition-colors hover:bg-outline-hover"
+                    >
+                        Browse notes
+                    </Link>
                 </div>
-                <Link
-                    href={`/classes/${cls.classId}/notes`}
-                    className="flex items-center gap-1.5 rounded-full border border-divider px-4 py-2 text-sm font-medium text-outline-text transition-colors hover:bg-outline-hover"
-                >
-                    Browse notes
-                    <ChevronRightIcon />
-                </Link>
             </div>
+
+            {/* Meta row: class code */}
+            <p className="mb-10 text-sm font-medium uppercase tracking-wide text-subtle-text">
+                {cls.classId}
+            </p>
 
             {/* Module list */}
             <section>
