@@ -5,6 +5,7 @@ import { formatRelativeTime } from "@/app/lib/timeSince";
 import VisibilityDropdown from "@/app/components/visibilityDropdown";
 import ShareButton from "@/app/components/shareButton";
 import DeleteNoteButton from "@/app/components/deleteNoteButton";
+import FavoriteButton from "@/app/components/favoriteButton";
 
 export default async function NotesPage() {
     const user = await getCurrentUser();
@@ -57,6 +58,10 @@ export default async function NotesPage() {
                                 </td>
                                 <td className="block px-4 pb-4 sm:table-cell sm:py-3">
                                     <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
+                                        <FavoriteButton
+                                            noteId={note.id}
+                                            isFavorited={note.favorites.length > 0}
+                                        />
                                         <VisibilityDropdown
                                             noteId={note.id}
                                             visibility={note.visibility}
