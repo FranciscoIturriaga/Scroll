@@ -27,8 +27,8 @@ Planned:
 * [Prisma](https://www.prisma.io/) 7 ORM with the `pg` driver adapter
 * PostgreSQL, hosted on [Neon](https://neon.tech/)
 * [jose](https://github.com/panva/jose) for signing session tokens
-* [TipTap] (https://github.com/ueberdosis/tiptap) for rich text editor
-* [KaTeX] (https://katex.org/) for LaTeX math equations
+* [TipTap](https://github.com/ueberdosis/tiptap) for rich text editor
+* [KaTeX](https://katex.org/) for LaTeX math equations
 
 ## Prerequisites
 
