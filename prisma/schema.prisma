@@ -29,6 +29,7 @@ model User {
 
   notes       Note[]
   enrollments Enrollment[]
+  favorites Favorite[]
 }
 
 model Class {
@@ -70,6 +71,8 @@ model Note {
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
 
+  favorites Favorite[]
+
   @@index([userId])
   @@index([classId])
   @@index([moduleId])
@@ -85,4 +88,16 @@ model Enrollment {
 
   @@unique([userId, classId])
   @@index([userId])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  noteId    String
+  note      Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, noteId])
+  @@index([noteId])
 }

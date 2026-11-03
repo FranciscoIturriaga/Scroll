@@ -61,17 +61,16 @@ export async function createNote(
  */
 export async function getNotes() {
     const userId = await getAuthenticatedUserId();
-
-    if (!userId) {
-        throw new Error('Unauthorized');
-    }
+    if (!userId) throw new Error('Unauthorized');
 
     return prisma.note.findMany({
-        where: {
-            userId,
-        },
-        orderBy: {
-            updatedAt: 'desc',
+        where: { userId },
+        orderBy: { updatedAt: 'desc' },
+        include: {
+            favorites: {
+                where: { userId },
+                select: { id: true },
+            },
         },
     });
 }
@@ -154,6 +153,41 @@ export async function setVisibility(noteId: string, visibility: 'PRIVATE' | 'PUB
 
     revalidatePath('/notes');
     revalidatePath('/home');
+}
+
+/**
+ * Toggles a note as favorite.
+ */
+export async function toggleFavorite(noteId: string): Promise<void> {
+    const userId = await getAuthenticatedUserId();
+    if (!userId) throw new Error('Unauthorized');
+
+    const note = await prisma.note.findFirst({
+        where: {
+            id: noteId,
+            OR: [{ userId }, { visibility: 'PUBLIC' }],
+        },
+        select: { id: true },
+    });
+    if (!note) throw new Error('Note not found');
+
+    const existing = await prisma.favorite.findUnique({
+        where: { userId_noteId: { userId, noteId } },
+    });
+
+    if (existing) {
+        await prisma.favorite.delete({ where: { id: existing.id } });
+    } else {
+        try {
+            await prisma.favorite.create({ data: { userId, noteId } });
+        } catch (err) {
+            // P2002 = unique constraint violation from a double-click race.
+            if ((err as { code?: string }).code !== 'P2002') throw err;
+        }
+    }
+
+    revalidatePath('/notes');
+    revalidatePath('/favorites');
 }
 
 
