@@ -14,7 +14,7 @@ export default async function SiteHeader({ showLogo = true }: Props) {
     const roleLabel = user?.role === "ADMIN" ? "Administrator" : "Student";
 
     return (
-        <header className="relative flex w-full min-w-0 items-center justify-end border-b border-divider px-4 py-3 pl-20 lg:justify-between lg:px-6">
+        <header className="relative flex w-full min-w-0 flex-wrap items-center justify-between gap-4 border-b border-divider px-4 py-3 lg:flex-nowrap lg:px-6">
             {/* Shows the logo on the left when sidebar is unavailable */}
             <div className="flex items-center">
                 {showLogo && (
