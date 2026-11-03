@@ -32,7 +32,7 @@ export default function MobileSidebar({
                 aria-expanded={open}
                 aria-controls="mobile-navigation"
                 onClick={() => setOpen(true)}
-                className="fixed left-4 top-4 z-40 rounded-lg border border-divider bg-panel p-3 text-page-text"
+                className="relative z-40 rounded-lg border border-divider bg-panel p-3 text-page-text"
             >
                 ☰
             </button>
