@@ -133,6 +133,7 @@ export async function deleteNote(noteId: string): Promise<void> {
 
     revalidatePath('/notes');
     revalidatePath('/home');
+    revalidatePath('/favorites');
 }
 
 /**
