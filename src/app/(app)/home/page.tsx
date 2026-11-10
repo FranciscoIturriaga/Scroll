@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import ClientDate from "@/app/components/clientDate";
-import { formatRelativeTime } from "@/app/lib/timeSince";
+import { formatRelativeTime } from "@/app/lib/date";
 
 export default async function HomePage() {
     const user = await getCurrentUser();
