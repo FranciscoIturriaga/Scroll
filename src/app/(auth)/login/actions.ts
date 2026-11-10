@@ -54,7 +54,7 @@ export async function login(
         return { error: 'This account has been disabled' };
     }
 
-    await createSession(user.id);
+    await createSession(user.id, user.hashedPassword);
 
     redirect(LOGIN_REDIRECT);
 }
