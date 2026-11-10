@@ -18,6 +18,7 @@ import Highlight from '@tiptap/extension-highlight';
 import TextAlign from '@tiptap/extension-text-align';
 import Mathematics from '@tiptap/extension-mathematics';
 import { Placeholder } from '@tiptap/extensions';
+import { TabKeys } from './tabKeys';
 import 'katex/dist/katex.min.css';
 
 import EditorToolbar from './EditorToolbar';
@@ -54,6 +55,7 @@ export default function RichTextEditor({
                 link: { openOnClick: false, autolink: true },
             }),
             Placeholder.configure({ placeholder }),
+            TabKeys,
             TextStyle,
             Color,
             FontSize,
@@ -62,12 +64,14 @@ export default function RichTextEditor({
             Mathematics.configure({
                 katexOptions: { throwOnError: false },
                 inlineOptions: {
-                    onClick: (node, pos) =>
-                        setMathDialog({ type: 'inline', latex: node.attrs.latex, pos }),
+                    onClick: (node, pos) => {
+                        if (editable) setMathDialog({ type: 'inline', latex: node.attrs.latex, pos });
+                    },
                 },
                 blockOptions: {
-                    onClick: (node, pos) =>
-                        setMathDialog({ type: 'block', latex: node.attrs.latex, pos }),
+                    onClick: (node, pos) => {
+                        if (editable) setMathDialog({ type: 'block', latex: node.attrs.latex, pos });
+                   },
                 },
             }),
         ],

@@ -25,9 +25,9 @@ const HIGHLIGHT_COLORS = [
 ];
 
 const FONT_SIZES = [
-    { name: '16', value: '' },
     { name: '12', value: '12px' },
     { name: '14', value: '14px' },
+    { name: '16', value: '' },
     { name: '18', value: '18px' },
     { name: '20', value: '20px' },
     { name: '26', value: '26px' },

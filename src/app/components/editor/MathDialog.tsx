@@ -8,7 +8,7 @@ import katex from 'katex';
 export type MathDialogState = {
     type: 'inline' | 'block';
     latex: string;
-    /* Position of an existing equation being edited, undefinded when inserting */
+    /* Position of an existing equation being edited, undefined when inserting */
     pos?: number;
 };
 

@@ -128,6 +128,7 @@
 
 .editor-content {
   min-height: 24rem;
+  tab-size: 4;
   padding: 1.25rem 1.5rem;
   line-height: 1.7;
   outline: none;
@@ -218,8 +219,8 @@
 .editor-content .tiptap-mathematics-render--editable:hover {
   background: var(--color-outline-hover);
 }
-.editor-content .ProseMirror-selectednode,
-.editor-content .ProseMirror-selectednode.tiptap-mathematics-render {
+.editor-content[contenteditable='true'] .ProseMirror-selectednode,
+.editor-content[contenteditable='true'] .ProseMirror-selectednode.tiptap-mathematics-render {
   outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
