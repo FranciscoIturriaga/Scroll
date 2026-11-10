@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { prisma } from '@/app/lib/prisma';
 import { getCurrentUser } from '@/app/lib/auth';
 import { hashPassword, verifyPassword } from '@/app/lib/password';
+import { createSession } from '@/app/lib/session';
 import { MIN_PASSWORD_LENGTH, USERNAME_ERROR, USERNAME_REGEX } from '@/app/lib/validation';
 
 // Result shape returned to the client: a message to show, or null before the form is submitted.
@@ -100,14 +101,19 @@ export async function changePassword(
         return { error: 'Current password is incorrect' };
     }
 
+    const newHashedPassword = await hashPassword(newPassword);
+
     try {
         await prisma.user.update({
             where: { id: user.id },
-            data: { hashedPassword: await hashPassword(newPassword) },
+            data: { hashedPassword: newHashedPassword },
         });
     } catch {
         return { error: GENERIC_ERROR };
     }
+
+    // The new hash ends every other session. Issue a fresh one so this device stays logged in.
+    await createSession(user.id, newHashedPassword);
 
     return { success: 'Password updated' };
 }
