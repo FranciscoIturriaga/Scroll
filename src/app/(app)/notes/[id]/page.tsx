@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
-import { formatRelativeTime } from "@/app/lib/timeSince";
+import { formatRelativeTime } from "@/app/lib/date";
 import FavoriteButton from "@/app/components/favoriteButton";
 import RichTextEditor from "@/app/components/editor/RichTextEditor";
 import { parseContent } from "@/app/components/editor/content";

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
-import { formatRelativeTime } from "@/app/lib/timeSince";
+import { formatRelativeTime } from "@/app/lib/date";
 import { truncate } from "@/app/lib/truncate";
 import VisibilityDropdown from "@/app/components/visibilityDropdown";
 import ShareButton from "@/app/components/shareButton";

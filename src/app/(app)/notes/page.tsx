@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/app/lib/auth";
 import { getNotes } from "@/app/(app)/notes/actions";
-import { formatRelativeTime } from "@/app/lib/timeSince";
+import { formatRelativeTime } from "@/app/lib/date";
 import VisibilityDropdown from "@/app/components/visibilityDropdown";
 import ShareButton from "@/app/components/shareButton";
 import DeleteNoteButton from "@/app/components/deleteNoteButton";

@@ -1,14 +1,6 @@
 import Link from "next/link";
+import { formatDate } from "@/app/lib/date";
 import { getProfile } from "./actions";
-
-// Formats the join date. Example: Oct 20, 2026
-function formatDate(date: Date): string {
-    return date.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-    });
-}
 
 export default async function ProfilePage() {
     const profile = await getProfile();

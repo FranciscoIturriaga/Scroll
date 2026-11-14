@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/app/lib/auth";
 import { getFavorites } from "./actions";
-import { formatRelativeTime } from "@/app/lib/timeSince";
+import { formatRelativeTime } from "@/app/lib/date";
 import { buildPageHref, parsePageParam } from "@/app/lib/pagination";
 import Pagination from "@/app/components/pagination";
 import FavoriteButton from "@/app/components/favoriteButton";

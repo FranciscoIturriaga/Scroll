@@ -1,14 +1,6 @@
 import { requireAdmin } from "@/app/lib/auth";
+import { formatDate } from "@/app/lib/date";
 import { getUsers, setBanned, setRole } from "./actions";
-
-// Formats the join date, i.e.: Oct 20, 2026 
-function formatDate(date: Date): string {
-    return date.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-    });
-}
 
 export default async function AdminPage() {
     const admin = await requireAdmin();
