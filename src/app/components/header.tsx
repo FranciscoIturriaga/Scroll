@@ -3,18 +3,27 @@ import { getCurrentUser } from "@/app/lib/auth";
 import UserMenu from "./userMenu";
 import ThemeToggle from "./themeToggle";
 import MobileSearch from "./mobileSearch";
+import MobileSidebar from "./mobileSidebar";
 
 type Props = {
     /** Hides the title logo when the sidebar is displayed */
     showLogo?: boolean;
+    showMobileNavigation?: boolean;
+
 };
 
-export default async function SiteHeader({ showLogo = true }: Props) {
+export default async function SiteHeader({
+    showLogo = true,
+    showMobileNavigation = false,
+}: Props) {
     const user = await getCurrentUser();
     const roleLabel = user?.role === "ADMIN" ? "Administrator" : "Student";
 
     return (
-        <header className="relative flex w-full min-w-0 items-center justify-end border-b border-divider px-4 py-3 pl-20 lg:justify-between lg:px-6">
+        <header className="sticky top-0 z-30 flex w-full min-w-0 flex-wrap items-center justify-between gap-4 border-b border-divider bg-page px-4 py-3 lg:static lg:flex-nowrap lg:px-6">
+            {showMobileNavigation && (
+                <MobileSidebar isAdmin={user?.role === "ADMIN"} />
+            )}
             {/* Shows the logo on the left when sidebar is unavailable */}
             <div className="flex items-center">
                 {showLogo && (
