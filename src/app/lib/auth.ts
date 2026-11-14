@@ -3,13 +3,13 @@ Who is logged in right now?
 
 This is what the rest of the app (notes, classes, admin) should import to get the current user.
 It checks the db on every call, so deleted or banned users are locked out immediately instead of
-keeping access until their cookie expires.
+keeping access until their cookie expires. Sessions from before a password change are locked out too.
 */
 
 import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { prisma } from '@/app/lib/prisma';
-import { getSessionUserId } from '@/app/lib/session';
+import { getSession, passwordFingerprint } from '@/app/lib/session';
 
 // The user info that is safe to hand to the rest of the app (no password hash).
 export type CurrentUser = {
@@ -20,20 +20,24 @@ export type CurrentUser = {
 };
 
 /*
-Returns the logged-in user, or null if nobody is logged in (or the account is banned/deleted).
+Returns the logged-in user, or null if nobody is logged in (or the account is banned/deleted, or the
+session was created before the last password change).
 Cached per request, so calling it multiple times in one request only hits the db once.
 */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
-    const userId = await getSessionUserId();
+    const session = await getSession();
 
-    if (!userId) return null;
+    if (!session) return null;
 
     const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { id: true, email: true, username: true, role: true, banned: true },
+        where: { id: session.userId },
+        select: { id: true, email: true, username: true, role: true, banned: true, hashedPassword: true },
     });
 
     if (!user || user.banned) return null;
+
+    // A password change gives the user a new hash, so the fingerprint in older sessions no longer matches.
+    if (session.passwordFingerprint !== passwordFingerprint(user.hashedPassword)) return null;
 
     return { id: user.id, email: user.email, username: user.username, role: user.role };
 });
