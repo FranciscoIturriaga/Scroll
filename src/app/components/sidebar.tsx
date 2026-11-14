@@ -19,7 +19,7 @@ export default function Sidebar({ isAdmin = false }: Props) {
     const links = isAdmin ? [...navBar, { href: "/admin", label: "Admin" }] : navBar;
 
     return (
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-divider bg-panel lg:flex">
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-divider bg-panel lg:flex">
             <div className="px-6 py-5">
                 <Link
                     href="/home"

@@ -12,11 +12,11 @@ Implemented so far:
 * User and admin roles, and banned-account blocking
 * Logged-in home dashboard with light/dark theme
 * Server actions for creating, reading, updating, and deleting notes (user interface in progress)
+* Rich text editor with Markdown and LaTeX support
 
 Planned:
 
 * Class and module hierarchy for organizing notes
-* Rich text editor with Markdown and LaTeX support
 * Public and private notes
 * Admin tools for managing users
 
@@ -27,6 +27,8 @@ Planned:
 * [Prisma](https://www.prisma.io/) 7 ORM with the `pg` driver adapter
 * PostgreSQL, hosted on [Neon](https://neon.tech/)
 * [jose](https://github.com/panva/jose) for signing session tokens
+* [TipTap](https://github.com/ueberdosis/tiptap) for rich text editor
+* [KaTeX](https://katex.org/) for LaTeX math equations
 
 ## Prerequisites
 

@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
+import NoteEditor from "@/app/components/noteEditor";
 
 type Props = {
     params: Promise<{ id: string }>;
@@ -13,14 +14,26 @@ export default async function EditNotePage({ params }: Props) {
 
     const note = await prisma.note.findUnique({
         where: { id, userId: user.id },
-        select: { id: true },
+        select: {
+            id: true,
+            title: true,
+            body: true,
+            class: { select: { classId: true, name: true } },
+            module: { select: { name: true } },
+        },
     });
 
     if (!note) notFound();
-    //TODO: Remove the following and insert the editor here
+
     return (
-        <div className="flex flex-1 items-center justify-center px-8 py-24">
-            <p className="text-lg text-subtle-text">Editor goes here.</p>
-        </div>
+        <NoteEditor
+            note={{
+                id: note.id,
+                title: note.title,
+                body: note.body,
+                className: note.class ? `${note.class.classId} — ${note.class.name}` : null,
+                moduleName: note.module?.name ?? null,
+            }}
+        />
     );
 }
