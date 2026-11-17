@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/app/lib/auth";
 import { formatDate } from "@/app/lib/date";
 import { getUsers, setBanned, setRole } from "./actions";
+import ScrollableTable from "./scrollableTable";
 
 export default async function AdminPage() {
     const admin = await requireAdmin();
@@ -16,32 +17,34 @@ export default async function AdminPage() {
                 in, and are signed out right away.
             </p>
 
-            <div className="overflow-hidden rounded-xl border border-divider">
-                <table className="w-full text-left text-sm">
+            <ScrollableTable>
+                <table className="w-full min-w-3xl text-left text-sm">
                     <thead className="bg-panel">
                     <tr className="border-b border-divider">
-                        <th className="px-4 py-3 font-medium text-subtle-text">User</th>
-                        <th className="px-4 py-3 font-medium text-subtle-text">Role</th>
-                        <th className="px-4 py-3 font-medium text-subtle-text">Status</th>
-                        <th className="px-4 py-3 font-medium text-subtle-text">Notes</th>
-                        <th className="px-4 py-3 font-medium text-subtle-text">Joined</th>
-                        <th className="px-4 py-3 font-medium text-subtle-text">Actions</th>
+                        <th className="sticky left-0 z-10 bg-panel px-3 py-3 font-medium text-subtle-text sm:px-4 group-data-[scrolled=true]/scroll:shadow-[inset_-1px_0_0_var(--divider),6px_0_8px_-6px_rgb(0_0_0/0.25)]">
+                            User
+                        </th>
+                        <th className="px-3 py-3 font-medium text-subtle-text sm:px-4">Role</th>
+                        <th className="px-3 py-3 font-medium text-subtle-text sm:px-4">Status</th>
+                        <th className="px-3 py-3 font-medium text-subtle-text sm:px-4">Notes</th>
+                        <th className="px-3 py-3 font-medium text-subtle-text sm:px-4">Joined</th>
+                        <th className="px-3 py-3 font-medium text-subtle-text sm:px-4">Actions</th>
                     </tr>
                     </thead>
                     <tbody>
                     {users.map((u) => (
                         <tr
                             key={u.id}
-                            className="border-b border-divider hover:bg-panel"
+                            className="group border-b border-divider hover:bg-panel"
                         >
-                            <td className="px-4 py-3">
+                            <td className="sticky left-0 z-10 bg-page px-3 py-3 group-hover:bg-panel sm:px-4 group-data-[scrolled=true]/scroll:shadow-[inset_-1px_0_0_var(--divider),6px_0_8px_-6px_rgb(0_0_0/0.25)]">
                                 <p className="font-medium text-panel-text">{u.username}</p>
                                 <p className="text-xs text-subtle-text">{u.email}</p>
                             </td>
-                            <td className="px-4 py-3 text-subtle-text">
+                            <td className="whitespace-nowrap px-3 py-3 text-subtle-text sm:px-4">
                                 {u.role === "ADMIN" ? "Administrator" : "Student"}
                             </td>
-                            <td className="px-4 py-3">
+                            <td className="whitespace-nowrap px-3 py-3 sm:px-4">
                                 {u.banned ? (
                                     <span className="rounded-full bg-error px-2.5 py-0.5 text-xs text-error-text">
                                         Banned
@@ -50,11 +53,11 @@ export default async function AdminPage() {
                                     <span className="text-subtle-text">Active</span>
                                 )}
                             </td>
-                            <td className="px-4 py-3 text-subtle-text">{u._count.notes}</td>
-                            <td className="px-4 py-3 text-subtle-text">
+                            <td className="px-3 py-3 text-subtle-text sm:px-4">{u._count.notes}</td>
+                            <td className="whitespace-nowrap px-3 py-3 text-subtle-text sm:px-4">
                                 {formatDate(u.createdAt)}
                             </td>
-                            <td className="px-4 py-3">
+                            <td className="whitespace-nowrap px-3 py-3 sm:px-4">
                                 {u.id === admin.id ? (
                                     <span className="text-xs text-subtle-text">You</span>
                                 ) : (
@@ -88,7 +91,7 @@ export default async function AdminPage() {
                     ))}
                     </tbody>
                 </table>
-            </div>
+            </ScrollableTable>
         </div>
     );
 }
