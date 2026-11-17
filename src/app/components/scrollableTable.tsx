@@ -12,7 +12,7 @@ const SCROLLBAR_CLASSES =
     "[scrollbar-color:var(--divider)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-divider [&::-webkit-scrollbar-track]:bg-transparent";
 
 /**
- * Lets the admin table scroll sideways when it doesn't fit.
+ * Lets a table scroll sideways when it doesn't fit.
  * Shows a fade on the right edge while there are more columns to scroll to,
  * and sets data-scrolled so the sticky User column can show its edge.
  */

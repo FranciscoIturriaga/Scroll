@@ -1,7 +1,11 @@
 import { requireAdmin } from "@/app/lib/auth";
 import { formatDate } from "@/app/lib/date";
 import { getUsers, setBanned, setRole } from "./actions";
-import ScrollableTable from "./scrollableTable";
+import ScrollableTable from "@/app/components/scrollableTable";
+
+// Divider line and soft shadow on the sticky User column, shown once the table is scrolled
+const STICKY_EDGE_CLASSES =
+    "group-data-[scrolled=true]/scroll:shadow-[inset_-1px_0_0_var(--divider),6px_0_8px_-6px_rgb(0_0_0/0.25)]";
 
 export default async function AdminPage() {
     const admin = await requireAdmin();
@@ -21,7 +25,7 @@ export default async function AdminPage() {
                 <table className="w-full min-w-3xl text-left text-sm">
                     <thead className="bg-panel">
                     <tr className="border-b border-divider">
-                        <th className="sticky left-0 z-10 bg-panel px-3 py-3 font-medium text-subtle-text sm:px-4 group-data-[scrolled=true]/scroll:shadow-[inset_-1px_0_0_var(--divider),6px_0_8px_-6px_rgb(0_0_0/0.25)]">
+                        <th className={`sticky left-0 z-10 bg-panel px-3 py-3 font-medium text-subtle-text sm:px-4 ${STICKY_EDGE_CLASSES}`}>
                             User
                         </th>
                         <th className="px-3 py-3 font-medium text-subtle-text sm:px-4">Role</th>
@@ -37,7 +41,7 @@ export default async function AdminPage() {
                             key={u.id}
                             className="group border-b border-divider hover:bg-panel"
                         >
-                            <td className="sticky left-0 z-10 bg-page px-3 py-3 group-hover:bg-panel sm:px-4 group-data-[scrolled=true]/scroll:shadow-[inset_-1px_0_0_var(--divider),6px_0_8px_-6px_rgb(0_0_0/0.25)]">
+                            <td className={`sticky left-0 z-10 bg-page px-3 py-3 group-hover:bg-panel sm:px-4 ${STICKY_EDGE_CLASSES}`}>
                                 <p className="font-medium text-panel-text">{u.username}</p>
                                 <p className="text-xs text-subtle-text">{u.email}</p>
                             </td>
