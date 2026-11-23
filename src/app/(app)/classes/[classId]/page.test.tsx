@@ -22,11 +22,8 @@ vi.mock("@/app/lib/auth", () => ({
 vi.mock("@/app/lib/prisma", () => ({
     prisma: {
         class: { findUnique: vi.fn() },
+        module: { findMany: vi.fn() },
     },
-}));
-
-vi.mock("@/app/lib/sort", () => ({
-    moduleSort: (mods: unknown[]) => mods,
 }));
 
 vi.mock("@/app/components/enrollButton", async () => {
@@ -45,6 +42,7 @@ import ClassDetailPage from "./page";
 
 const mockGetUser = vi.mocked(getCurrentUser);
 const mockFindClass = vi.mocked(prisma.class.findUnique);
+const mockFindModules = vi.mocked(prisma.module.findMany);
 
 const alice = { id: "user1", username: "alice", email: "alice@test.test", role: "USER" as const };
 
@@ -52,36 +50,40 @@ beforeEach(() => {
     vi.clearAllMocks();
     mockGetUser.mockResolvedValue(alice);
     mockFindClass.mockResolvedValue(classData());
+    mockFindModules.mockResolvedValue([]);
 });
 
-function classData({
-                       enrolled = false,
-                       modules = [] as Array<{ id: string; name: string; notes: number }>,
-                       notes = 0,
-                   } = {}) {
+function classData({ enrolled = false, notes = 0 } = {}) {
     return {
         id: "class1",
         classId: "CEN3031",
         name: "Software Engineering",
-        modules: modules.map((m) => ({
-            id: m.id,
-            name: m.name,
-            _count: { notes: m.notes },
-        })),
         enrollments: enrolled ? [{ id: "enroll1" }] : [],
         _count: { notes },
     } as never;
 }
 
+function module(id: string, name: string, notes: number) {
+    return { id, name, _count: { notes } } as never;
+}
+
 async function render(classId = "CEN3031") {
-    const element = await ClassDetailPage({ params: Promise.resolve({ classId }) });
+    const element = await ClassDetailPage({
+        params: Promise.resolve({ classId }),
+        searchParams: Promise.resolve({}),
+    });
     return renderToStaticMarkup(element as React.ReactElement);
 }
 
 describe("ClassDetailPage", () => {
     it("Returns null when nobody is logged in", async () => {
         mockGetUser.mockResolvedValue(null);
-        expect(await ClassDetailPage({ params: Promise.resolve({ classId: "CEN3031" }) })).toBeNull();
+        expect(
+            await ClassDetailPage({
+                params: Promise.resolve({ classId: "CEN3031" }),
+                searchParams: Promise.resolve({}),
+            })
+        ).toBeNull();
     });
 
     it("Calls notFound when a class code doesn't exist", async () => {
@@ -104,26 +106,41 @@ describe("ClassDetailPage", () => {
     });
 
     it("Shows an empty message when the class has no modules", async () => {
-        mockFindClass.mockResolvedValue(classData({ modules: [] }));
+        mockFindModules.mockResolvedValue([]);
         const html = await render();
         expect(html).toContain("This class has no modules yet");
     });
 
     it("Links each module with its public note count", async () => {
-        mockFindClass.mockResolvedValue(
-            classData({
-                modules: [
-                    { id: "mod1", name: "Week 1 — Intro", notes: 2 },
-                    { id: "mod2", name: "Week 2 — Design", notes: 0 },
-                ],
-            })
-        );
+        mockFindModules.mockResolvedValue([
+            module("mod1", "Module 1 — Intro", 2),
+            module("mod2", "Module 2 — Design", 0),
+        ]);
         const html = await render();
 
-        expect(html).toContain("Week 1 — Intro");
+        expect(html).toContain("Module 1 — Intro");
         expect(html).toContain("2 public notes");
         expect(html).toContain('href="/modules/mod1"');
         expect(html).toContain('href="/modules/mod2"');
+    });
+
+    it("Orders modules by number, not by input order", async () => {
+        mockFindModules.mockResolvedValue([
+            module("mod8", "Module 8", 0),
+            module("mod5", "Module 5", 0),
+            module("mod2", "Module 2", 0),
+        ]);
+        const html = await render();
+
+        const idx2 = html.indexOf("Module 2");
+        const idx5 = html.indexOf("Module 5");
+        const idx8 = html.indexOf("Module 8");
+
+        expect(idx2).toBeGreaterThanOrEqual(0);
+        expect(idx5).toBeGreaterThanOrEqual(0);
+        expect(idx8).toBeGreaterThanOrEqual(0);
+        expect(idx2).toBeLessThan(idx5);
+        expect(idx5).toBeLessThan(idx8);
     });
 
     it("Pluralizes the visible note count correctly", async () => {

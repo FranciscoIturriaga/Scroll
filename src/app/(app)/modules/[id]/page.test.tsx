@@ -25,7 +25,10 @@ vi.mock("@/app/lib/auth", () => ({
 vi.mock("@/app/lib/prisma", () => ({
     prisma: {
         module: { findUnique: vi.fn() },
-        note: { findMany: vi.fn() },
+        note: {
+            count: vi.fn(),
+            findMany: vi.fn(),
+        },
     },
 }));
 
@@ -59,6 +62,7 @@ import ModulePage from "./page";
 
 const mockGetUser = vi.mocked(getCurrentUser);
 const mockFindModule = vi.mocked(prisma.module.findUnique);
+const mockCount = vi.mocked(prisma.note.count);
 const mockFindNotes = vi.mocked(prisma.note.findMany);
 
 const alice = { id: "user1", username: "alice", email: "alice@_test._test", role: "USER" as const };
@@ -72,6 +76,7 @@ beforeEach(() => {
         classId: "class1",
         parentClass: { id: "class1", classId: "CEN3031", name: "Software Engineering" },
     } as never);
+    mockCount.mockResolvedValue(0);
     mockFindNotes.mockResolvedValue([]);
 });
 
@@ -91,14 +96,22 @@ function note({ id = "note1", title = "Lecture 1", userId = "user1" } = {}) {
 }
 
 async function render(id = "mod1") {
-    const element = await ModulePage({ params: Promise.resolve({ id }) });
+    const element = await ModulePage({
+        params: Promise.resolve({ id }),
+        searchParams: Promise.resolve({}),
+    });
     return renderToStaticMarkup(element as React.ReactElement);
 }
 
 describe("ModulePage", () => {
     it("Redirects to /login/ when nobody is logged in", async () => {
         mockGetUser.mockResolvedValue(null);
-        await expect(ModulePage({ params: Promise.resolve({ id: "mod1" }) })).rejects.toThrow("NEXT_REDIRECT:/login");
+        await expect(
+            ModulePage({
+                params: Promise.resolve({ id: "mod1" }),
+                searchParams: Promise.resolve({}),
+            })
+        ).rejects.toThrow("NEXT_REDIRECT:/login");
     });
 
     it("Calls notFound when the module doesn't exist", async () => {
@@ -123,6 +136,7 @@ describe("ModulePage", () => {
     });
 
     it("Renders a note's title, author and time", async () => {
+        mockCount.mockResolvedValue(1);
         mockFindNotes.mockResolvedValue([note()]);
         const html = await render();
         expect(html).toContain("Lecture 1");
@@ -131,6 +145,7 @@ describe("ModulePage", () => {
     });
 
     it("Shows owner controls on your own note", async () => {
+        mockCount.mockResolvedValue(1);
         mockFindNotes.mockResolvedValue([note({ userId: "user1" })]);
         const html = await render();
         expect(html).toContain('data-testid="visibility"');
@@ -139,6 +154,7 @@ describe("ModulePage", () => {
     });
 
     it("Hides owner controls on someone else's note", async () => {
+        mockCount.mockResolvedValue(1);
         mockFindNotes.mockResolvedValue([note({ userId: "user2" })]);
         const html = await render();
         expect(html).toContain('data-testid="favorite"');
@@ -146,6 +162,7 @@ describe("ModulePage", () => {
     });
 
     it("Links back to the parent class and to each note", async () => {
+        mockCount.mockResolvedValue(1);
         mockFindNotes.mockResolvedValue([note({ id: "note42" })]);
         const html = await render();
         expect(html).toContain('href="/classes/CEN3031"');

@@ -2,6 +2,7 @@
 
 import { prisma } from '@/app/lib/prisma';
 import { getAuthenticatedUserId } from '@/app/lib/auth';
+import { paginate } from '@/app/lib/pagination';
 import { revalidatePath } from "next/cache";
 
 /**
@@ -55,26 +56,39 @@ export async function createNote(
     });
 }
 
-
 /**
- * Retrieves all notes belonging to the authenticated user.
+ * Retrieves a page of notes belonging to the authenticated user.
  */
-export async function getNotes() {
+export async function getNotes(page: number = 1) {
     const userId = await getAuthenticatedUserId();
     if (!userId) throw new Error('Unauthorized');
 
-    return prisma.note.findMany({
-        where: { userId },
-        orderBy: { updatedAt: 'desc' },
-        include: {
-            favorites: {
-                where: { userId },
-                select: { id: true },
-            },
-        },
+    const where = { userId };
+    const result = await paginate({
+        page,
+        count: () => prisma.note.count({ where }),
+        find: ({ skip, take }) =>
+            prisma.note.findMany({
+                where,
+                orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+                skip,
+                take,
+                include: {
+                    favorites: {
+                        where: { userId },
+                        select: { id: true },
+                    },
+                },
+            }),
     });
-}
 
+    return {
+        notes: result.items,
+        total: result.total,
+        page: result.page,
+        totalPages: result.totalPages,
+    };
+}
 
 /**
  * Updates a note belonging to the authenticated user.
@@ -133,7 +147,6 @@ export async function deleteNote(noteId: string): Promise<void> {
 
     revalidatePath('/notes');
     revalidatePath('/home');
-    revalidatePath('/favorites');
 }
 
 /**
@@ -190,5 +203,3 @@ export async function toggleFavorite(noteId: string): Promise<void> {
     revalidatePath('/notes');
     revalidatePath('/favorites');
 }
-
-
