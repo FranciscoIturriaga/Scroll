@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-// Shared state so actions and pages see the same data
 const store = vi.hoisted(() => ({
     classes: [] as Array<{ id: string; classId: string; name: string }>,
     modules: [] as Array<{ id: string; name: string; classId: string }>,
@@ -46,10 +45,6 @@ vi.mock("@/app/lib/date", () => ({
     formatRelativeTime: () => "2h ago",
 }));
 
-vi.mock("@/app/lib/sort", () => ({
-    moduleSort: (mods: unknown[]) => mods,
-}));
-
 vi.mock("@/app/components/enrollButton", async () => {
     const React = await import("react");
     return {
@@ -80,7 +75,6 @@ vi.mock("@/app/components/deleteNoteButton", async () => {
     return { default: () => React.createElement("button", { "data-testid": "delete" }, "Delete") };
 });
 
-
 vi.mock("@/app/lib/prisma", () => ({
     prisma: {
         class: {
@@ -101,17 +95,6 @@ vi.mock("@/app/lib/prisma", () => ({
 
                 return {
                     ...cls,
-                    modules: store.modules
-                        .filter((m) => m.classId === cls.id)
-                        .map((m) => ({
-                            id: m.id,
-                            name: m.name,
-                            _count: {
-                                notes: store.notes.filter(
-                                    (n) => n.moduleId === m.id && n.visibility === "PUBLIC"
-                                ).length,
-                            },
-                        })),
                     enrollments: viewerId
                         ? store.enrollments
                             .filter((e) => e.classId === cls.id && e.userId === viewerId)
@@ -147,6 +130,25 @@ vi.mock("@/app/lib/prisma", () => ({
             }),
         },
         module: {
+            findMany: vi.fn(async ({ where, skip, take }: {
+                where: { classId: string };
+                skip?: number;
+                take?: number;
+            }) => {
+                const filtered = store.modules
+                    .filter((m) => m.classId === where.classId)
+                    .map((m) => ({
+                        id: m.id,
+                        name: m.name,
+                        _count: {
+                            notes: store.notes.filter(
+                                (n) => n.moduleId === m.id && n.visibility === "PUBLIC"
+                            ).length,
+                        },
+                    }));
+                const start = skip ?? 0;
+                return filtered.slice(start, start + (take ?? filtered.length));
+            }),
             findUnique: vi.fn(async ({ where }: { where: { id: string } }) => {
                 const mod = store.modules.find((m) => m.id === where.id);
                 if (!mod) return null;
@@ -157,8 +159,15 @@ vi.mock("@/app/lib/prisma", () => ({
             }),
         },
         enrollment: {
-            findMany: vi.fn(async ({ where }: { where: { userId: string } }) =>
-                store.enrollments
+            count: vi.fn(async ({ where }: { where: { userId: string } }) =>
+                store.enrollments.filter((e) => e.userId === where.userId).length
+            ),
+            findMany: vi.fn(async ({ where, skip, take }: {
+                where: { userId: string };
+                skip?: number;
+                take?: number;
+            }) => {
+                const filtered = store.enrollments
                     .filter((e) => e.userId === where.userId)
                     .map((e) => {
                         const cls = store.classes.find((c) => c.id === e.classId);
@@ -173,8 +182,10 @@ vi.mock("@/app/lib/prisma", () => ({
                                 },
                             },
                         };
-                    })
-            ),
+                    });
+                const start = skip ?? 0;
+                return filtered.slice(start, start + (take ?? filtered.length));
+            }),
             create: vi.fn(async ({ data }: { data: { userId: string; classId: string } }) => {
                 if (store.enrollments.some((e) => e.userId === data.userId && e.classId === data.classId)) {
                     throw { code: "P2002" };
@@ -191,19 +202,41 @@ vi.mock("@/app/lib/prisma", () => ({
             }),
         },
         note: {
-            findMany: vi.fn(async ({ where }: {
+            count: vi.fn(async ({ where }: {
                 where: {
+                    userId?: string;
                     moduleId?: string;
                     classId?: string;
                     OR?: Array<{ visibility?: string; userId?: string }>;
                 };
             }) => {
                 const viewerId = where.OR?.find((o) => o.userId)?.userId;
-                return store.notes
+                return store.notes.filter((n) => {
+                    if (where.userId && n.userId !== where.userId) return false;
+                    if (where.moduleId && n.moduleId !== where.moduleId) return false;
+                    if (where.classId && n.classId !== where.classId) return false;
+                    if (where.OR) return n.visibility === "PUBLIC" || n.userId === viewerId;
+                    return true;
+                }).length;
+            }),
+            findMany: vi.fn(async ({ where, skip, take }: {
+                where: {
+                    userId?: string;
+                    moduleId?: string;
+                    classId?: string;
+                    OR?: Array<{ visibility?: string; userId?: string }>;
+                };
+                skip?: number;
+                take?: number;
+            }) => {
+                const viewerId = where.OR?.find((o) => o.userId)?.userId;
+                const filtered = store.notes
                     .filter((n) => {
+                        if (where.userId && n.userId !== where.userId) return false;
                         if (where.moduleId && n.moduleId !== where.moduleId) return false;
                         if (where.classId && n.classId !== where.classId) return false;
-                        return n.visibility === "PUBLIC" || n.userId === viewerId;
+                        if (where.OR) return n.visibility === "PUBLIC" || n.userId === viewerId;
+                        return true;
                     })
                     .map((n) => {
                         const mod = store.modules.find((m) => m.id === n.moduleId);
@@ -216,6 +249,8 @@ vi.mock("@/app/lib/prisma", () => ({
                             favorites: [],
                         };
                     });
+                const start = skip ?? 0;
+                return filtered.slice(start, start + (take ?? filtered.length));
             }),
         },
     },
@@ -242,8 +277,8 @@ function seed() {
         { id: "class2", classId: "COP3503", name: "Programming Fundamentals" },
     ];
     store.modules = [
-        { id: "mod1", name: "Week 1 — Intro", classId: "class1" },
-        { id: "mod2", name: "Week 2 — Design", classId: "class1" },
+        { id: "mod1", name: "Module 1 — Intro", classId: "class1" },
+        { id: "mod2", name: "Module 2 — Design", classId: "class1" },
     ];
     store.enrollments = [];
     store.notes = [];
@@ -256,27 +291,34 @@ beforeEach(() => {
 });
 
 async function classesHtml() {
-    const el = await ClassesPage();
+    const el = await ClassesPage({ searchParams: Promise.resolve({}) });
     return el ? renderToStaticMarkup(el as React.ReactElement) : "";
 }
 
 async function classDetailHtml(classId: string) {
-    const el = await ClassDetailPage({ params: Promise.resolve({ classId }) });
+    const el = await ClassDetailPage({
+        params: Promise.resolve({ classId }),
+        searchParams: Promise.resolve({}),
+    });
     return el ? renderToStaticMarkup(el as React.ReactElement) : "";
 }
 
 async function moduleHtml(id: string) {
-    const el = await ModulePage({ params: Promise.resolve({ id }) });
+    const el = await ModulePage({
+        params: Promise.resolve({ id }),
+        searchParams: Promise.resolve({}),
+    });
     return el ? renderToStaticMarkup(el as React.ReactElement) : "";
 }
 
 async function classNotesHtml(classId: string) {
-    const el = await ClassNotesPage({ params: Promise.resolve({ classId }) });
+    const el = await ClassNotesPage({
+        params: Promise.resolve({ classId }),
+        searchParams: Promise.resolve({}),
+    });
     return el ? renderToStaticMarkup(el as React.ReactElement) : "";
 }
 
-// React escapes ' to &#x27; in the HTML string. A browser decodes it before
-// rendering, so decode in tests to assert on the text the user actually sees.
 function decode(html: string): string {
     return html
         .replace(/&#x27;/g, "'")

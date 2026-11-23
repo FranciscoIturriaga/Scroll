@@ -15,7 +15,10 @@ vi.mock("@/app/lib/auth", () => ({
 
 vi.mock("@/app/lib/prisma", () => ({
     prisma: {
-        enrollment: { findMany: vi.fn() },
+        enrollment: {
+            count: vi.fn(),
+            findMany: vi.fn(),
+        },
     },
 }));
 
@@ -24,6 +27,7 @@ import { prisma } from "@/app/lib/prisma";
 import ClassesPage from "./page";
 
 const mockGetUser = vi.mocked(getCurrentUser);
+const mockCount = vi.mocked(prisma.enrollment.count);
 const mockFindMany = vi.mocked(prisma.enrollment.findMany);
 
 const alice = { id: "user1", username: "alice", email: "alice@_test._test", role: "USER" as const };
@@ -31,6 +35,7 @@ const alice = { id: "user1", username: "alice", email: "alice@_test._test", role
 beforeEach(() => {
     vi.clearAllMocks();
     mockGetUser.mockResolvedValue(alice);
+    mockCount.mockResolvedValue(0);
     mockFindMany.mockResolvedValue([]);
 });
 
@@ -46,14 +51,14 @@ function enrollment(classCode: string, name: string, modules: number, notes: num
 }
 
 async function render() {
-    const element = await ClassesPage();
+    const element = await ClassesPage({ searchParams: Promise.resolve({}) });
     return renderToStaticMarkup(element as React.ReactElement);
 }
 
 describe("ClassesPage", () => {
     it("Returns null when nobody is logged in", async () => {
         mockGetUser.mockResolvedValue(null);
-        expect(await ClassesPage()).toBeNull();
+        expect(await ClassesPage({ searchParams: Promise.resolve({}) })).toBeNull();
     });
 
     it("Scopes the enrollment query to the current user", async () => {
@@ -66,7 +71,7 @@ describe("ClassesPage", () => {
     it("Orders by class code in ascending order", async () => {
         await render();
         expect(mockFindMany).toHaveBeenCalledWith(
-            expect.objectContaining({ orderBy: { class: { classId: "asc" } } })
+            expect.objectContaining({ orderBy: expect.arrayContaining([{ class: { classId: "asc" } }]) })
         );
     });
 
@@ -81,6 +86,7 @@ describe("ClassesPage", () => {
     });
 
     it("Renders a card per class with links and counts", async () => {
+        mockCount.mockResolvedValue(2);
         mockFindMany.mockResolvedValue([
             enrollment("CEN3031", "Software Engineering", 5, 3),
             enrollment("COP3503", "Programming Fundamentals", 2, 0),

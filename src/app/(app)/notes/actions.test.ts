@@ -14,6 +14,7 @@ vi.mock("@/app/lib/auth", () => ({
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     note: {
+      count: vi.fn(),
       create: vi.fn(),
       findMany: vi.fn(),
       update: vi.fn(),
@@ -38,6 +39,8 @@ describe("Note CRUD operations", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockAuth.mockResolvedValue("user-1");
+    mockNote.count.mockResolvedValue(0);
+    mockNote.findMany.mockResolvedValue([]);
   });
 
   it("creates a note for the logged-in user", async () => {
