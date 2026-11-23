@@ -3,6 +3,9 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { formatRelativeTime } from "@/app/lib/date";
+import { paginate } from "@/app/lib/pagination";
+import { parsePageParam, buildPageHref } from "@/app/lib/pagination";
+import Pagination from "@/app/components/pagination";
 import VisibilityDropdown from "@/app/components/visibilityDropdown";
 import ShareButton from "@/app/components/shareButton";
 import DeleteNoteButton from "@/app/components/deleteNoteButton";
@@ -10,9 +13,10 @@ import FavoriteButton from "@/app/components/favoriteButton";
 
 type Props = {
     params: Promise<{ id: string }>;
+    searchParams: Promise<{ page?: string }>;
 };
 
-export default async function ModulePage({ params }: Props) {
+export default async function ModulePage({ params, searchParams }: Props) {
     const { id } = await params;
     const user = await getCurrentUser();
     if (!user) redirect("/login");
@@ -24,19 +28,30 @@ export default async function ModulePage({ params }: Props) {
 
     if (!mod) notFound();
 
-    const notes = await prisma.note.findMany({
-        where: {
-            moduleId: mod.id,
-            OR: [{ visibility: "PUBLIC" }, { userId: user.id }],
-        },
-        orderBy: { updatedAt: "desc" },
-        include: {
-            user: { select: { username: true } },
-            favorites: {
-                where: { userId: user.id },
-                select: { id: true },
-            },
-        },
+    const sp = await searchParams;
+    const requestedPage = parsePageParam(sp.page);
+
+    const noteWhere = {
+        moduleId: mod.id,
+        OR: [{ visibility: "PUBLIC" as const }, { userId: user.id }],
+    };
+    const { items: notes, total, page, totalPages } = await paginate({
+        page: requestedPage,
+        count: () => prisma.note.count({ where: noteWhere }),
+        find: ({ skip, take }) =>
+            prisma.note.findMany({
+                where: noteWhere,
+                orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
+                skip,
+                take,
+                include: {
+                    user: { select: { username: true } },
+                    favorites: {
+                        where: { userId: user.id },
+                        select: { id: true },
+                    },
+                },
+            }),
     });
 
     return (
@@ -57,11 +72,11 @@ export default async function ModulePage({ params }: Props) {
                     {mod.name}
                 </h1>
                 <p className="text-sm text-subtle-text">
-                    {notes.length} note{notes.length === 1 ? "" : "s"}
+                    {total} note{total === 1 ? "" : "s"}
                 </p>
             </div>
 
-            {notes.length === 0 ? (
+            {total === 0 ? (
                 <div className="rounded-xl border border-divider bg-panel px-6 py-12 text-center">
                     <p className="mb-2 text-lg font-medium text-panel-text">
                         No notes in this module yet
@@ -71,59 +86,67 @@ export default async function ModulePage({ params }: Props) {
                     </p>
                 </div>
             ) : (
-                <div className="overflow-hidden rounded-xl border border-divider">
-                    <table className="block w-full text-left text-sm sm:table">
-                        <tbody className="block sm:table-row-group">
-                        {notes.map((note) => {
-                            const isOwner = note.userId === user.id;
-                            return (
-                                <tr
-                                    key={note.id}
-                                    className="block border-b border-divider last:border-b-0 hover:bg-panel sm:table-row"
-                                >
-                                    <td className="block min-w-0 px-4 pt-4 pb-2 sm:table-cell sm:py-3">
-                                        <Link
-                                            href={`/notes/${note.id}`}
-                                            className="font-medium text-page-text hover:underline"
-                                        >
-                                            {note.title}
-                                        </Link>
-                                        <p className="mt-0.5 text-xs text-subtle-text">
-                                            by {note.user.username} · edited{" "}
-                                            {formatRelativeTime(note.updatedAt)}
-                                        </p>
-                                    </td>
-                                    <td className="block px-4 pb-4 sm:table-cell sm:py-3">
-                                        <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
-                                            <FavoriteButton
-                                                noteId={note.id}
-                                                isFavorited={note.favorites.length > 0}
-                                            />
-                                            {isOwner && (
-                                                <>
-                                                    <VisibilityDropdown
-                                                        noteId={note.id}
-                                                        visibility={note.visibility}
-                                                    />
-                                                    <Link
-                                                        href={`/notes/${note.id}/edit`}
-                                                        aria-label="Edit note"
-                                                        className="rounded-lg border border-divider p-1.5 text-subtle-text transition-colors hover:bg-outline-hover"
-                                                    >
-                                                        <PencilIcon />
-                                                    </Link>
-                                                    <ShareButton noteId={note.id} />
-                                                    <DeleteNoteButton noteId={note.id} />
-                                                </>
-                                            )}
-                                        </div>
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                        </tbody>
-                    </table>
-                </div>
+                <>
+                    <div className="overflow-hidden rounded-xl border border-divider">
+                        <table className="block w-full text-left text-sm sm:table">
+                            <tbody className="block sm:table-row-group">
+                            {notes.map((note) => {
+                                const isOwner = note.userId === user.id;
+                                return (
+                                    <tr
+                                        key={note.id}
+                                        className="block border-b border-divider last:border-b-0 hover:bg-panel sm:table-row"
+                                    >
+                                        <td className="block min-w-0 px-4 pt-4 pb-2 sm:table-cell sm:py-3">
+                                            <Link
+                                                href={`/notes/${note.id}`}
+                                                className="font-medium text-page-text hover:underline"
+                                            >
+                                                {note.title}
+                                            </Link>
+                                            <p className="mt-0.5 text-xs text-subtle-text">
+                                                by {note.user.username} · edited{" "}
+                                                {formatRelativeTime(note.updatedAt)}
+                                            </p>
+                                        </td>
+                                        <td className="block px-4 pb-4 sm:table-cell sm:py-3">
+                                            <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
+                                                <FavoriteButton
+                                                    noteId={note.id}
+                                                    isFavorited={note.favorites.length > 0}
+                                                />
+                                                {isOwner && (
+                                                    <>
+                                                        <VisibilityDropdown
+                                                            noteId={note.id}
+                                                            visibility={note.visibility}
+                                                        />
+                                                        <Link
+                                                            href={`/notes/${note.id}/edit`}
+                                                            aria-label="Edit note"
+                                                            className="rounded-lg border border-divider p-1.5 text-subtle-text transition-colors hover:bg-outline-hover"
+                                                        >
+                                                            <PencilIcon />
+                                                        </Link>
+                                                        <ShareButton noteId={note.id} />
+                                                        <DeleteNoteButton noteId={note.id} />
+                                                    </>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <Pagination
+                        currentPage={page}
+                        totalPages={totalPages}
+                        buildHref={(p) => buildPageHref(`/modules/${mod.id}`, sp, p)}
+                    />
+                </>
             )}
         </div>
     );
