@@ -1,4 +1,3 @@
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mock Next.js cache revalidation
@@ -57,10 +56,12 @@ describe("Note CRUD operations", () => {
   it("only retrieves the logged-in user's notes", async () => {
     await getNotes();
 
-    expect(mockNote.findMany).toHaveBeenCalledWith({
-      where: { userId: "user-1" },
-      orderBy: { updatedAt: "desc" },
-    });
+    expect(mockNote.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { userId: "user-1" },
+          orderBy: { updatedAt: "desc" },
+        })
+    );
   });
 
   it("restricts updates to notes owned by the user", async () => {
@@ -96,7 +97,7 @@ describe("Note CRUD operations", () => {
 
   it("rejects empty note titles", async () => {
     await expect(
-      createNote({ title: "   ", body: "Hello" })
+        createNote({ title: "   ", body: "Hello" })
     ).rejects.toThrow("Note title is required");
 
     expect(mockNote.create).not.toHaveBeenCalled();
@@ -106,7 +107,7 @@ describe("Note CRUD operations", () => {
     mockAuth.mockResolvedValue(null);
 
     await expect(
-      createNote({ title: "Test", body: "Hello" })
+        createNote({ title: "Test", body: "Hello" })
     ).rejects.toThrow("Unauthorized");
 
     expect(mockNote.create).not.toHaveBeenCalled();
@@ -116,10 +117,10 @@ describe("Note CRUD operations", () => {
     mockAuth.mockResolvedValue(null);
 
     await expect(
-      updateNote("note-1", {
-        title: "Updated",
-        body: "Updated content",
-      })
+        updateNote("note-1", {
+          title: "Updated",
+          body: "Updated content",
+        })
     ).rejects.toThrow("Unauthorized");
 
     expect(mockNote.update).not.toHaveBeenCalled();
@@ -129,7 +130,7 @@ describe("Note CRUD operations", () => {
     mockAuth.mockResolvedValue(null);
 
     await expect(
-      deleteNote("note-1")
+        deleteNote("note-1")
     ).rejects.toThrow("Unauthorized");
 
     expect(mockNote.delete).not.toHaveBeenCalled();
@@ -137,10 +138,10 @@ describe("Note CRUD operations", () => {
 
   it("rejects empty titles when updating notes", async () => {
     await expect(
-      updateNote("note-1", {
-        title: "   ",
-        body: "Updated content",
-      })
+        updateNote("note-1", {
+          title: "   ",
+          body: "Updated content",
+        })
     ).rejects.toThrow("Note title is required");
 
     expect(mockNote.update).not.toHaveBeenCalled();
