@@ -4,6 +4,7 @@ vi.mock('@/app/lib/prisma', () => ({
     prisma: {
         favorite: {
             findMany: vi.fn(),
+            count: vi.fn(),
         },
     },
 }));
@@ -18,15 +19,17 @@ import { getFavorites } from './actions';
 
 const findMany = vi.mocked(prisma.favorite.findMany);
 const getUserId = vi.mocked(getAuthenticatedUserId);
+const mockCount = vi.mocked(prisma.favorite.count);
 
 describe('getFavorites', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         getUserId.mockResolvedValue('user-1');
         findMany.mockResolvedValue([] as never);
+        mockCount.mockResolvedValue(0);
     });
 
-    it('throws an error if unauthenticated', async () => {
+    it('Throws an error if unauthenticated', async () => {
         getUserId.mockResolvedValue(null);
         await expect(getFavorites()).rejects.toThrow('Unauthorized');
     });
@@ -40,7 +43,7 @@ describe('getFavorites', () => {
         );
     });
 
-    it('filters out other users\' private notes', async () => {
+    it('Filters out other users\' private notes', async () => {
         await getFavorites();
         const call = findMany.mock.calls[0][0];
         // Assert the visibility guard is present — own notes OR public notes
@@ -52,7 +55,7 @@ describe('getFavorites', () => {
         });
     });
 
-    it('orders newest favorite first', async () => {
+    it('Orders newest favorite first', async () => {
         await getFavorites();
         expect(findMany).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -61,7 +64,7 @@ describe('getFavorites', () => {
         );
     });
 
-    it('includes the note author\'s username', async () => {
+    it('Includes the note author\'s username', async () => {
         await getFavorites();
         expect(findMany).toHaveBeenCalledWith(
             expect.objectContaining({
