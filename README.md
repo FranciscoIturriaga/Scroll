@@ -12,7 +12,7 @@ Implemented so far:
 * User and admin roles, and banned-account blocking
 * Logged-in home dashboard with light/dark theme
 * Server actions for creating, reading, updating, and deleting notes (user interface in progress)
-* Rich text editor with Markdown and LaTeX support
+* Rich text editor with LaTeX support
 
 Planned:
 
