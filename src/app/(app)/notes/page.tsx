@@ -55,7 +55,7 @@ export default async function NotesPage({ searchParams }: Props) {
                                 >
                                     <td className="block min-w-0 px-4 pt-4 pb-2 sm:table-cell sm:py-3">
                                         <Link
-                                            href={`/notes/${note.id}/edit`}
+                                            href={`/notes/${note.id}`}
                                             className="font-medium text-page-text hover:underline"
                                         >
                                             {note.title}
@@ -81,6 +81,14 @@ export default async function NotesPage({ searchParams }: Props) {
                                                 className="rounded-lg border border-divider p-1.5 text-subtle-text transition-colors hover:bg-outline-hover"
                                             >
                                                 <PencilIcon />
+                                            </Link>
+                                            <Link
+                                                href={`/notes/${note.id}?print=1`}
+                                                aria-label="Save as PDF"
+                                                title="Save as PDF"
+                                                className="rounded-lg border border-divider p-1.5 text-subtle-text transition-colors hover:bg-outline-hover"
+                                            >
+                                                <DownloadIcon />
                                             </Link>
                                             <ShareButton noteId={note.id} />
                                             <DeleteNoteButton noteId={note.id} />
@@ -116,6 +124,16 @@ function PencilIcon() {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
             <path d="m15 5 4 4" />
+        </svg>
+    );
+}
+
+function DownloadIcon() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 21h14" />
         </svg>
     );
 }

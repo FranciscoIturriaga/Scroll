@@ -4,6 +4,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
+import type { CalcResult } from './calculate';
+import { answerLatex, endsWithEquals, loadCalculator } from './mathAnswers';
 
 export type MathDialogState = {
     type: 'inline' | 'block';
@@ -36,6 +38,7 @@ type Props = {
 
 export default function MathDialog({ state, onSave, onCancel }: Props) {
     const [latex, setLatex] = useState(state.latex);
+    const [calc, setCalc] = useState<{ latex: string; result: CalcResult | null } | null>(null);
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const isEditing = state.pos !== undefined;
 
@@ -58,6 +61,30 @@ export default function MathDialog({ state, onSave, onCancel }: Props) {
             return { html: null, error: e instanceof Error ? e.message.replace(/^KaTeX parse error: /, '') : 'Invalid LaTeX' };
         }
     }, [latex, state.type]);
+
+    useEffect(() => {
+        let cancelled = false;
+        loadCalculator()
+            .then(({ calculate }) => {
+                if (!cancelled) setCalc({ latex, result: calculate(latex) });
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, [latex]);
+
+    const answer = calc?.latex === latex ? calc.result : null;
+    const answerHtml = useMemo(
+        () => (answer ? katex.renderToString(answerLatex(answer), { throwOnError: false }) : null),
+        [answer]
+    );
+
+    const insertResult = () => {
+        if (!answer) return;
+        setLatex(`${latex.trim().replace(/=$/, '').trim()} ${answerLatex(answer)}`);
+        inputRef.current?.focus();
+    };
 
     const insertQUICKINSERT = (snippet: string) => {
         const el = inputRef.current;
@@ -124,6 +151,19 @@ export default function MathDialog({ state, onSave, onCancel }: Props) {
                     {preview?.html && <div dangerouslySetInnerHTML={{ __html: preview.html }} />}
                     {preview?.error && <span className="math-error">{preview.error}</span>}
                 </div>
+
+                {answerHtml && (
+                    <div className="math-result" aria-live="polite">
+                        <span className="math-answer" dangerouslySetInnerHTML={{ __html: answerHtml }} />
+                        {endsWithEquals(latex) ? (
+                            <span className="math-hint">The answer shows in your note automatically</span>
+                        ) : (
+                            <button type="button" className="btn-outline" onClick={insertResult}>
+                                Insert result
+                            </button>
+                        )}
+                    </div>
+                )}
 
                 <div className="math-actions">
                     <button type="button" className="btn-outline" onClick={onCancel}>

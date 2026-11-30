@@ -315,3 +315,78 @@
   font-size: 0.75rem;
   color: var(--color-subtle-text);
 }
+
+/* Inline calculation answers */
+.math-answer {
+  margin-left: 0.25em;
+  color: var(--color-subtle-text);
+}
+
+.math-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.math-result .math-answer {
+  margin-left: 0;
+  font-size: 1.125rem;
+}
+.math-result .math-hint {
+  margin-top: 0;
+}
+
+/* Save as PDF (print styles) */
+
+@media print {
+  :root,
+  :root.dark {
+    --page: #ffffff;
+    --page-text: #111111;
+    --panel: #ffffff;
+    --panel-text: #111111;
+    --subtle-text: #555555;
+    --divider: #cccccc;
+
+    --note-red: #b91c1c;
+    --note-orange: #c2410c;
+    --note-yellow: #a16207;
+    --note-green: #15803d;
+    --note-blue: #1d4ed8;
+    --note-purple: #7e22ce;
+
+    --note-hl-yellow: rgba(234, 179, 8, 0.35);
+    --note-hl-green: rgba(34, 197, 94, 0.3);
+    --note-hl-blue: rgba(59, 130, 246, 0.25);
+    --note-hl-pink: rgba(236, 72, 153, 0.25);
+
+    --note-link: #1d4ed8;
+  }
+
+  aside,
+  header,
+  .toolbar {
+    display: none !important;
+  }
+
+  .editor {
+    border: none;
+  }
+  .editor-content {
+    min-height: 0;
+    padding: 0;
+  }
+
+  /* without this, browsers leave highlight colors out of the PDF */
+  .editor-content mark {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .editor-content [data-type='block-math'],
+  .editor-content pre,
+  .editor-content blockquote {
+    break-inside: avoid;
+  }
+}
