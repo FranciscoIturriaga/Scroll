@@ -202,4 +202,5 @@ export async function toggleFavorite(noteId: string): Promise<void> {
 
     revalidatePath('/notes');
     revalidatePath('/favorites');
+    revalidatePath('/discover');
 }
