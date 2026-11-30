@@ -39,6 +39,7 @@ export default function DiscoverFilters({
     const searchParams = useSearchParams();
     const [isPending, startTransition] = useTransition();
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     const [query, setQuery] = useState(q);
     const [classValue, setClassValue] = useState(classId);
@@ -122,6 +123,14 @@ export default function DiscoverFilters({
         navigate({ q: query, classId: classValue, sort: next });
     }
 
+    // Empties only the search text and updates the URL right away, keeping class and sort.
+    function handleClearSearch() {
+        cancelPendingSearch();
+        setQuery("");
+        navigate({ q: "", classId: classValue, sort: sortValue });
+        inputRef.current?.focus();
+    }
+
     function handleClear() {
         cancelPendingSearch();
         setQuery("");
@@ -148,14 +157,25 @@ export default function DiscoverFilters({
                     </label>
                     <SearchIcon />
                     <input
+                        ref={inputRef}
                         id="discover-q"
                         type="search"
                         name="q"
                         value={query}
                         onChange={handleQueryChange}
                         placeholder="Search by title"
-                        className="input-field mt-0 pl-10"
+                        className="input-field mt-0 pl-10 pr-10 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
                     />
+                    {query && (
+                        <button
+                            type="button"
+                            aria-label="Clear search"
+                            onClick={handleClearSearch}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-subtle-text transition-colors hover:text-page-text"
+                        >
+                            <ClearIcon />
+                        </button>
+                    )}
                 </div>
                 <div className="relative min-w-0 flex-1 sm:flex-none">
                     <label htmlFor="discover-class" className="sr-only">
@@ -227,6 +247,25 @@ function SearchIcon() {
         >
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.3-4.3" />
+        </svg>
+    );
+}
+
+function ClearIcon() {
+    return (
+        <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
         </svg>
     );
 }
