@@ -4,18 +4,21 @@ import { getCurrentUser } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { formatRelativeTime } from "@/app/lib/date";
 import FavoriteButton from "@/app/components/favoriteButton";
+import SavePdfButton from "@/app/components/savePdfButton";
 import RichTextEditor from "@/app/components/editor/RichTextEditor";
 import { parseContent } from "@/app/components/editor/content";
 
 type Props = {
     params: Promise<{ id: string }>;
+    searchParams: Promise<{ print?: string }>;
 };
 
 
 // Read-only view of a note, for the owner or anyone viewing a public note. This is where share links and the note lists link to.
 
-export default async function ViewNotePage({ params }: Props) {
+export default async function ViewNotePage({ params, searchParams }: Props) {
     const { id } = await params;
+    const { print } = await searchParams;
     const user = await getCurrentUser();
     if (!user) redirect("/login");
 
@@ -49,7 +52,7 @@ export default async function ViewNotePage({ params }: Props) {
 
     return (
         <div className="mx-auto max-w-5xl">
-            <Link href={back.href} className="btn-outline mb-6 inline-block">
+            <Link href={back.href} className="btn-outline mb-6 inline-block print:hidden">
                 ← {back.label}
             </Link>
 
@@ -68,7 +71,8 @@ export default async function ViewNotePage({ params }: Props) {
                     </p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2 print:hidden">
+                    <SavePdfButton title={note.title} autoPrint={print === "1"} />
                     <FavoriteButton noteId={note.id} isFavorited={note.favorites.length > 0} />
                     {isOwner && (
                         <Link href={`/notes/${note.id}/edit`} className="btn-primary sm:w-auto">

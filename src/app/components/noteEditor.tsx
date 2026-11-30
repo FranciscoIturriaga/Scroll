@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { JSONContent } from "@tiptap/react";
 import RichTextEditor from "@/app/components/editor/RichTextEditor";
+import SavePdfButton from "@/app/components/savePdfButton";
 import { parseContent, serializeContent } from "@/app/components/editor/content";
 import { saveNote } from "@/app/(app)/notes/[id]/edit/actions";
 
@@ -163,7 +164,7 @@ export default function NoteEditor({ note }: Props) {
     return (
         <div className="mx-auto max-w-5xl">
             {/* Back button and which class/module the note is in */}
-            <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 print:hidden">
                 <Link href="/notes" className="btn-outline">
                     ← My Notes
                 </Link>
@@ -177,10 +178,10 @@ export default function NoteEditor({ note }: Props) {
             </div>
 
             {/* Title field and the current save status */}
-            <label htmlFor="note-title" className="input-label">
+            <label htmlFor="note-title" className="input-label print:hidden">
                 Title
             </label>
-            <div className="mb-4 mt-1 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mb-4 mt-1 flex flex-col gap-3 sm:flex-row sm:items-center print:hidden">
                 <input
                     id="note-title"
                     type="text"
@@ -202,8 +203,10 @@ export default function NoteEditor({ note }: Props) {
                     >
                         Save
                     </button>
+                    <SavePdfButton title={title.trim() || "Untitled note"} />
                 </div>
             </div>
+            <h1 className="mb-4 hidden text-2xl font-semibold print:block">{title}</h1>
 
             <RichTextEditor
                 key={note.id}
@@ -214,7 +217,7 @@ export default function NoteEditor({ note }: Props) {
             {connectionLost && (
                 <div
                     role="alert"
-                    className="alert-error fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md text-center shadow-lg"
+                    className="alert-error fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md text-center shadow-lg print:hidden"
                 >
                     Connection lost. Reconnecting… Your changes will save when you are back online.
                 </div>

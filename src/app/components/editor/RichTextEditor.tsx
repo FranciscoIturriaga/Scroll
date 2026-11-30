@@ -16,9 +16,10 @@ import StarterKit from '@tiptap/starter-kit';
 import { TextStyle, Color, FontSize } from '@tiptap/extension-text-style';
 import Highlight from '@tiptap/extension-highlight';
 import TextAlign from '@tiptap/extension-text-align';
-import Mathematics from '@tiptap/extension-mathematics';
 import { Placeholder } from '@tiptap/extensions';
+import { NodeSelection, TextSelection, type Transaction } from '@tiptap/pm/state';
 import { TabKeys } from './tabKeys';
+import { BlockMathWithAnswer, InlineMathWithAnswer } from './mathAnswers';
 import 'katex/dist/katex.min.css';
 
 import EditorToolbar from './EditorToolbar';
@@ -61,17 +62,16 @@ export default function RichTextEditor({
             FontSize,
             Highlight.configure({ multicolor: true }),
             TextAlign.configure({ types: ['heading', 'paragraph'] }),
-            Mathematics.configure({
+            InlineMathWithAnswer.configure({
                 katexOptions: { throwOnError: false },
-                inlineOptions: {
-                    onClick: (node, pos) => {
-                        if (editable) setMathDialog({ type: 'inline', latex: node.attrs.latex, pos });
-                    },
+                onClick: (node, pos) => {
+                    if (editable) setMathDialog({ type: 'inline', latex: node.attrs.latex, pos });
                 },
-                blockOptions: {
-                    onClick: (node, pos) => {
-                        if (editable) setMathDialog({ type: 'block', latex: node.attrs.latex, pos });
-                   },
+            }),
+            BlockMathWithAnswer.configure({
+                katexOptions: { throwOnError: false },
+                onClick: (node, pos) => {
+                    if (editable) setMathDialog({ type: 'block', latex: node.attrs.latex, pos });
                 },
             }),
         ],
@@ -102,7 +102,7 @@ export default function RichTextEditor({
                 // Inserting new math, replacing any selected text.
                 chain.deleteSelection();
                 if (type === 'inline') chain.insertInlineMath({ latex });
-                else chain.insertBlockMath({ latex });
+                else chain.insertBlockMath({ latex }).command(moveBelowBlock);
             } else if (latex.trim() === '') {
                 // Remove an empty existing equation
                 if (type === 'inline') chain.deleteInlineMath({ pos });
@@ -136,4 +136,14 @@ export default function RichTextEditor({
             )}
         </div>
     );
+}
+
+function moveBelowBlock({ tr }: { tr: Transaction }) {
+    if (!(tr.selection instanceof NodeSelection)) return true;
+    const below = tr.selection.to;
+    if (!tr.doc.resolve(below).nodeAfter?.isTextblock) {
+        tr.insert(below, tr.doc.type.schema.nodes.paragraph.create());
+    }
+    tr.setSelection(TextSelection.create(tr.doc, below + 1));
+    return true;
 }
