@@ -10,7 +10,7 @@ import { parseContent } from "@/app/components/editor/content";
 
 type Props = {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ print?: string }>;
+    searchParams: Promise<{ print?: string; from?: string }>;
 };
 
 
@@ -18,7 +18,7 @@ type Props = {
 
 export default async function ViewNotePage({ params, searchParams }: Props) {
     const { id } = await params;
-    const { print } = await searchParams;
+    const { print, from } = await searchParams;
     const user = await getCurrentUser();
     if (!user) redirect("/login");
 
@@ -45,10 +45,18 @@ export default async function ViewNotePage({ params, searchParams }: Props) {
 
     const isOwner = note.userId === user.id;
 
+    // coming from Discover goes back there (same filters and page); only Discover paths are trusted so the link can't point off-site
+    const fromDiscover =
+        typeof from === "string" &&
+        !from.startsWith("//") &&
+        (from === "/discover" || from.startsWith("/discover?"));
+
     // owners go back to their notes, everyone else goes back to the module
-    const back = isOwner || !note.module
-        ? { href: "/notes", label: "My Notes" }
-        : { href: `/modules/${note.module.id}`, label: `${note.module.name}` };
+    const back = fromDiscover
+        ? { href: from, label: "Discover" }
+        : isOwner || !note.module
+            ? { href: "/notes", label: "My Notes" }
+            : { href: `/modules/${note.module.id}`, label: `${note.module.name}` };
 
     return (
         <div className="mx-auto max-w-5xl">
@@ -60,9 +68,23 @@ export default async function ViewNotePage({ params, searchParams }: Props) {
                 <div className="min-w-0">
                     {(note.class || note.module) && (
                         <p className="mb-1 text-xs font-medium uppercase tracking-wide text-subtle-text">
-                            {note.class?.classId}
+                            {note.class && (
+                                <Link
+                                    href={`/classes/${note.class.classId}`}
+                                    className="transition-colors hover:text-page-text hover:underline"
+                                >
+                                    {note.class.classId}
+                                </Link>
+                            )}
                             {note.class && note.module && " › "}
-                            {note.module?.name}
+                            {note.module && (
+                                <Link
+                                    href={`/modules/${note.module.id}`}
+                                    className="transition-colors hover:text-page-text hover:underline"
+                                >
+                                    {note.module.name}
+                                </Link>
+                            )}
                         </p>
                     )}
                     <h1 className="text-3xl font-semibold text-page-text">{note.title}</h1>

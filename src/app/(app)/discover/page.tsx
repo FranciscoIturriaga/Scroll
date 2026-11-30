@@ -55,6 +55,9 @@ export default async function DiscoverPage({ searchParams }: Props) {
     const feedNotes =
         page === 1 && !hasFilters ? await getClassFeedNotes(sort) : [];
 
+    // passed to the note page so its back button returns here with the same filters and page
+    const discoverHref = buildPageHref("/discover", params, page);
+
     return (
         <div className="mx-auto max-w-5xl">
             <h1 className="mb-6 text-2xl font-semibold text-page-text">
@@ -86,7 +89,7 @@ export default async function DiscoverPage({ searchParams }: Props) {
                                 See all
                             </Link>
                         </div>
-                        <NoteGrid notes={feedNotes} oneRow />
+                        <NoteGrid notes={feedNotes} from={discoverHref} oneRow />
                     </section>
                 )}
 
@@ -122,7 +125,7 @@ export default async function DiscoverPage({ searchParams }: Props) {
                         )
                     ) : (
                         <>
-                            <NoteGrid notes={notes} />
+                            <NoteGrid notes={notes} from={discoverHref} />
 
                             <Pagination
                                 currentPage={page}
@@ -140,7 +143,7 @@ export default async function DiscoverPage({ searchParams }: Props) {
 // oneRow hides cards that would start a second row: 1 on mobile, 2 on sm, 3 on lg
 const ONE_ROW_CLASSES = ["flex", "hidden sm:flex", "hidden lg:flex"];
 
-function NoteGrid({ notes, oneRow = false }: { notes: DiscoverNote[]; oneRow?: boolean }) {
+function NoteGrid({ notes, from, oneRow = false }: { notes: DiscoverNote[]; from: string; oneRow?: boolean }) {
     const visible = oneRow ? notes.slice(0, ONE_ROW_CLASSES.length) : notes;
     return (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -148,6 +151,7 @@ function NoteGrid({ notes, oneRow = false }: { notes: DiscoverNote[]; oneRow?: b
                 <NoteCard
                     key={note.id}
                     note={note}
+                    from={from}
                     className={oneRow ? ONE_ROW_CLASSES[i] : "flex"}
                 />
             ))}
@@ -155,14 +159,15 @@ function NoteGrid({ notes, oneRow = false }: { notes: DiscoverNote[]; oneRow?: b
     );
 }
 
-function NoteCard({ note, className = "flex" }: { note: DiscoverNote; className?: string }) {
+function NoteCard({ note, from, className = "flex" }: { note: DiscoverNote; from: string; className?: string }) {
     const preview = notePreview(note.body);
     const favoriteCount = note._count.favorites;
+    const noteHref = `/notes/${note.id}?from=${encodeURIComponent(from)}`;
 
     return (
         <div className={`relative flex-col rounded-xl border border-divider bg-panel p-5 transition-colors hover:bg-outline-hover ${className}`}>
             <Link
-                href={`/notes/${note.id}`}
+                href={noteHref}
                 className="absolute inset-0 z-0 rounded-xl"
                 aria-hidden="true"
                 tabIndex={-1}
@@ -175,7 +180,7 @@ function NoteCard({ note, className = "flex" }: { note: DiscoverNote; className?
                 </p>
             )}
             <Link
-                href={`/notes/${note.id}`}
+                href={noteHref}
                 className="relative z-10 mb-1 self-start text-lg font-semibold text-panel-text hover:underline"
             >
                 {note.title}
