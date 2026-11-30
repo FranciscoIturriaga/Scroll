@@ -4,6 +4,7 @@ import UserMenu from "./userMenu";
 import ThemeToggle from "./themeToggle";
 import MobileSearch from "./mobileSearch";
 import MobileSidebar from "./mobileSidebar";
+import SearchBox from "./searchBox";
 
 type Props = {
     /** Hides the title logo when the sidebar is displayed */
@@ -39,7 +40,7 @@ export default async function SiteHeader({
             {/* Search bar - always centered */}
             {user && (
                 <div className="hidden min-w-0 flex-1 px-4 md:block md:max-w-md lg:mx-auto">
-                    <SearchBar />
+                    <SearchBox />
                 </div>
             )}
 
@@ -70,40 +71,6 @@ export default async function SiteHeader({
                 )}
             </div>
         </header>
-    );
-}
-
-function SearchBar() {
-    return (
-        <div className="relative">
-      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle-text">
-        <SearchIcon />
-      </span>
-            <input
-                type="search"
-                placeholder="Search"
-                className="w-full rounded-lg border border-divider bg-panel py-2 pl-10 pr-4 text-sm text-panel-text focus:outline-none"
-            />
-        </div>
-    );
-}
-
-function SearchIcon() {
-    return (
-        <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-        >
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-        </svg>
     );
 }
 
