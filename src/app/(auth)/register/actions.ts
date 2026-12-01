@@ -5,7 +5,7 @@
 import { redirect } from 'next/navigation';
 import { prisma } from '@/app/lib/prisma';
 import { hashPassword } from '@/app/lib/password';
-import { MIN_PASSWORD_LENGTH, USERNAME_ERROR, USERNAME_REGEX } from '@/app/lib/validation';
+import { passwordError, USERNAME_ERROR, USERNAME_REGEX } from '@/app/lib/validation';
 
 /** Result shape returned to the client: either an error message or null. */
 type ActionState = { error: string } | null;
@@ -32,8 +32,9 @@ export async function register(
         return { error: USERNAME_ERROR };
     }
 
-    if (password.length < MIN_PASSWORD_LENGTH) {
-        return { error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` };
+    const passwordProblem = passwordError(password);
+    if (passwordProblem) {
+        return { error: passwordProblem };
     }
 
     /*

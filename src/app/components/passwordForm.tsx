@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { changePassword } from "@/app/(app)/settings/actions";
-import { MIN_PASSWORD_LENGTH } from "@/app/lib/validation";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, PASSWORD_HINT } from "@/app/lib/validation";
 
 export default function PasswordForm() {
     const [state, formAction, pending] = useActionState(changePassword, null);
@@ -33,9 +33,14 @@ export default function PasswordForm() {
                     type="password"
                     required
                     minLength={MIN_PASSWORD_LENGTH}
+                    maxLength={MAX_PASSWORD_LENGTH}
                     autoComplete="new-password"
+                    aria-describedby="newPasswordHint"
                     className="input-field"
                 />
+                <p id="newPasswordHint" className="mt-1 text-xs text-subtle-text">
+                    {PASSWORD_HINT}
+                </p>
             </div>
 
             <div>
@@ -48,6 +53,7 @@ export default function PasswordForm() {
                     type="password"
                     required
                     minLength={MIN_PASSWORD_LENGTH}
+                    maxLength={MAX_PASSWORD_LENGTH}
                     autoComplete="new-password"
                     className="input-field"
                 />

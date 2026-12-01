@@ -7,7 +7,7 @@ import { prisma } from '@/app/lib/prisma';
 import { getCurrentUser } from '@/app/lib/auth';
 import { hashPassword, verifyPassword } from '@/app/lib/password';
 import { createSession } from '@/app/lib/session';
-import { MIN_PASSWORD_LENGTH, USERNAME_ERROR, USERNAME_REGEX } from '@/app/lib/validation';
+import { passwordError, USERNAME_ERROR, USERNAME_REGEX } from '@/app/lib/validation';
 
 // Result shape returned to the client: a message to show, or null before the form is submitted.
 type ActionState = { error?: string; success?: string } | null;
@@ -80,8 +80,9 @@ export async function changePassword(
         return { error: 'Please enter your current password' };
     }
 
-    if (newPassword.length < MIN_PASSWORD_LENGTH) {
-        return { error: `New password must be at least ${MIN_PASSWORD_LENGTH} characters` };
+    const passwordProblem = passwordError(newPassword);
+    if (passwordProblem) {
+        return { error: passwordProblem };
     }
 
     if (newPassword !== confirmPassword) {
