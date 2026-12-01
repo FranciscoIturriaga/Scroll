@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useActionState } from 'react';
 import { register } from './actions';
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, PASSWORD_HINT } from '@/app/lib/validation';
 
 export default function RegisterPage() {
     const [state, formAction, pending] = useActionState(register, null);
@@ -50,10 +51,15 @@ export default function RegisterPage() {
                         name="password"
                         type="password"
                         required
-                        minLength={8}
+                        minLength={MIN_PASSWORD_LENGTH}
+                        maxLength={MAX_PASSWORD_LENGTH}
                         autoComplete="new-password"
+                        aria-describedby="passwordHint"
                         className="input-field"
                     />
+                    <p id="passwordHint" className="mt-1 text-xs text-subtle-text">
+                        {PASSWORD_HINT}
+                    </p>
                 </div>
 
                 {state?.error && (

@@ -34,8 +34,8 @@ const mockFindUser = vi.mocked(prisma.user.findUnique);
 const mockUpdateUser = vi.mocked(prisma.user.update);
 
 const USER = { id: "user-1", email: "student@example.test", username: "student", role: "USER" as const };
-const CURRENT_PASSWORD = "current-password";
-const NEW_PASSWORD = "brand-new-password";
+const CURRENT_PASSWORD = "current-password-1";
+const NEW_PASSWORD = "brand-new-password-2";
 let currentHash: string;
 
 function passwordForm(current: string, next: string, confirm = next): FormData {
@@ -81,7 +81,14 @@ describe("changePassword", () => {
 
     it("rejects a new password that is too short", async () => {
         await expect(changePassword(null, passwordForm(CURRENT_PASSWORD, "short"))).resolves.toEqual({
-            error: "New password must be at least 8 characters",
+            error: "Password must be at least 8 characters",
+        });
+        expect(mockUpdateUser).not.toHaveBeenCalled();
+    });
+
+    it("rejects a new password without a number or symbol", async () => {
+        await expect(changePassword(null, passwordForm(CURRENT_PASSWORD, "onlyletters"))).resolves.toEqual({
+            error: "Password must include a number",
         });
         expect(mockUpdateUser).not.toHaveBeenCalled();
     });
